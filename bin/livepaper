@@ -1,24 +1,38 @@
 #!/bin/bash
-# Live wallpaper: mpvpaper floats wallpaper/smoke.mp4 over the static grid.
+# Live wallpaper: a GLSL shader drawn on the GPU every frame — graphite,
+# engineering grid, amber brackets, and smoke advected through a curling
+# flow field. Nothing is pre-rendered, so it never loops.
+#
 #   livepaper on|off|toggle|status
 #   livepaper auto     on when plugged in, off on battery (autostart uses this)
-# hyprpaper keeps running underneath, so the desktop still has a wallpaper if
-# this stops — and stopping it is free.
-VIDEO=~/.config/wallpaper/smoke.mp4
+#
+# mpv is only a host here: it decodes a null source and the shader paints
+# over it. hyprpaper stays underneath as the still fallback.
+SHADER=~/.config/hypr/shaders/smoke.glsl
 MON=${LIVEPAPER_MONITOR:-eDP-1}
+FPS=${LIVEPAPER_FPS:-30}
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/livepaper
 
 running() { pgrep -x mpvpaper >/dev/null; }
 on_ac()   { [ "$(cat /sys/class/power_supply/AC*/online 2>/dev/null | head -1)" = 1 ]; }
 
+size() {
+    hyprctl -j monitors 2>/dev/null |
+        jq -r --arg m "$MON" '.[] | select(.name==$m) | "\(.width)x\(.height)"' |
+        head -1
+}
+
 start() {
-    command -v mpvpaper >/dev/null || { notify-send -a wall -u critical "mpvpaper not installed" "see README"; exit 1; }
-    [ -f "$VIDEO" ] || { notify-send -a wall -u critical "no smoke.mp4" "run wallpaper/smoke.py"; exit 1; }
+    command -v mpvpaper >/dev/null || {
+        notify-send -a wall -u critical "mpvpaper missing" "sudo pacman -S --needed meson ninja, then makepkg -si in the AUR clone"
+        exit 1; }
+    [ -f "$SHADER" ] || { notify-send -a wall -u critical "shader missing" "$SHADER"; exit 1; }
     running && return 0
-    # -p pauses playback while a window covers the desktop, which is most of
-    # the time — that's what keeps this from costing battery for nothing
-    setsid mpvpaper -p -l background -o "--loop-file=inf --no-audio --panscan=1.0 --hwdec=auto-safe --vo=gpu" \
-        "$MON" "$VIDEO" >/dev/null 2>&1 &
+    local s; s=$(size); s=${s:-1920x1200}
+    # -p pauses while a window covers the desktop, which is most of the time
+    setsid mpvpaper -p -l background \
+        -o "--no-audio --loop-file=inf --vo=gpu --profile=low-latency --glsl-shader=$SHADER" \
+        "$MON" "av://lavfi:nullsrc=s=${s}:r=${FPS}" >/dev/null 2>&1 &
     mkdir -p "$(dirname "$STATE")"; touch "$STATE"
 }
 stop() { pkill -x mpvpaper; rm -f "$STATE"; }

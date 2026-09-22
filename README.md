@@ -18,7 +18,7 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 | **hyprlock** | blurred screenshot, big clock + date + battery top-left, amber input bottom-left |
 | **hypridle** | dim at 5 min, lock at 10, screen off at 15, lock before sleep |
 | **hyprpaper** | generated wallpaper (`wallpaper/generate.py`): engineering grid, horizon, amber corner brackets — no binary assets |
-| **live smoke** | `wallpaper/smoke.py` renders a seamless drifting-smoke loop over that wallpaper (periodic noise lattice, so the scroll never seams) and `livepaper` floats it with mpvpaper — paused whenever a window covers the desktop, and off on battery. `Super+Alt+W` toggles |
+| **live smoke** | `config/hypr/shaders/smoke.glsl` — the wallpaper as a GLSL shader: grid, horizon and brackets drawn per frame, with smoke advected through a curling flow field so it drifts in any direction and never repeats. `livepaper` runs it through mpvpaper (3% CPU; the work is on the GPU), paused whenever a window covers the desktop and off on battery. `Super+Alt+W` toggles |
 | **hyprsunset** | night light toggle, remembered across logins |
 | **power-profiles** | `bin/powerprofile` over D-Bus; udev flips to power-saver on unplug, balanced on AC; bar icon + `Super+F1` cycles |
 | **mako DND** | `bin/dnd` toggles do-not-disturb (bell appears in the bar) and lists notification history in rofi |

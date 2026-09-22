@@ -54,7 +54,6 @@ if ! command -v mpvpaper >/dev/null; then
     (cd "$tmp/mpvpaper" && makepkg -si --noconfirm) || echo "    skipped — build it later with bin/livepaper's note"
     rm -rf "$tmp"
 fi
-[ -f "$REPO/wallpaper/smoke.mp4" ] || python3 "$REPO/wallpaper/smoke.py"
 
 echo "==> power profiles (auto switch on AC/battery)"
 sudo install -Dm644 "$REPO/etc/udev/rules.d/90-power-profile.rules" /etc/udev/rules.d/90-power-profile.rules
