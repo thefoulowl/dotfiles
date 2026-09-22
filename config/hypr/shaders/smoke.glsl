@@ -90,21 +90,23 @@ vec4 hook() {
     vec2 f1 = flow(q, t);
     float w1 = fbm(q + f1 * t * 0.9);
     vec2 f2 = flow(q * 1.7 + w1, t * 0.8);
-    float w2 = fbm(q * 1.15 + f2 * t * 0.7 + w1 * 1.4);
-    float d  = fbm(q * 0.75 + w2 * 1.1 + f1 * t * 0.45);      // fbm, not turb:
-    d = mix(d, turb(q * 0.55 + w2), 0.25);                     // a hint of crease only
-
-    d = pow(clamp((d - 0.28) * 2.0, 0.0, 1.0), 2.3);
+    float w2 = fbm(q * 1.05 + f2 * t * 0.7 + w1 * 1.3);
+    float d  = fbm(q * 0.62 + w2 * 0.9 + f1 * t * 0.45);
+    d = mix(d, turb(q * 0.40 + w2), 0.10);   // only a whisper of crease:
+                                             // more than this reads as marble
+    /* smoothstep, not pow: hard curves are what made it look like stone */
+    d = smoothstep(0.30, 0.74, d);
 
     /* where smoke lives: a broad drifting body, thinner high and at the edges */
     /* a soft blob that wanders: smoke gathers somewhere and moves on */
     vec2 c = vec2(0.34 + 0.16 * sin(t * 0.043) + 0.06 * sin(t * 0.017),
                   0.74 + 0.10 * cos(t * 0.031));
-    float body = 1.0 - smoothstep(0.10, 0.62, length((uv - c) * vec2(ar * 0.55, 1.0)));
-    body = max(body, (1.0 - smoothstep(0.55, 1.0, uv.y)) * 0.35);   // haze along the floor
+    float body = 1.0 - smoothstep(0.05, 0.58, length((uv - c) * vec2(ar * 0.58, 1.0)));
+    body = max(body, (1.0 - smoothstep(0.62, 1.0, uv.y)) * 0.30);   // haze along the floor
+    body *= 0.75 + 0.25 * fbm(q * 0.35 + t * 0.02);                 // ragged, not a disc
     float edge = smoothstep(0.0, 0.14, uv.x) * smoothstep(1.0, 0.86, uv.x) *
                  smoothstep(0.0, 0.08, uv.y) * smoothstep(1.0, 0.92, uv.y);
-    float dens = d * body * edge * 0.62;
+    float dens = d * body * edge * 0.68;
 
     col = mix(col, SMOKE, clamp(dens, 0.0, 1.0));
 
