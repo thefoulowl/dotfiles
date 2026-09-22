@@ -24,8 +24,8 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 | **greetd + tuigreet** | TUI login, remembers your user, launches Hyprland |
 | **GTK 3/4** | Adwaita-dark recoloured graphite/amber, no CSD buttons |
 | **Qt** | qt6ct with a matching custom palette, so Qt dialogs (polkit) aren't stock-light |
-| **Firefox** | `userChrome.css` + prefs: graphite chrome, flat tabs with an amber rule, no titlebar — apply with `firefox-theme` |
-| **fastfetch** | the Arch logo etched into a pinned chip inside the wallpaper's corner brackets, beside a rail of `system` / `desktop` / `hardware` / `network` rows with monochrome amber usage bars |
+| **Firefox** | `userChrome.css` + prefs: graphite chrome, flat tabs with an amber rule, no titlebar. `firefox-theme list` shows profiles, `firefox-theme install <name>` targets one (Firefox 155+ keeps profiles under `~/.config/mozilla`) |
+| **fastfetch** | a large two-tone Arch logo inside the wallpaper's corner brackets, beside a rail of `system` / `desktop` / `hardware` / `network` rows with monochrome amber usage bars — scaled for a fullscreen terminal (110 of 115 columns) |
 | **satty** | screenshots open in an annotator before they land in `~/Pictures/shots` |
 | **idle-guard** | pauses hypridle while a player is playing or a window is fullscreen, so films don't get locked mid-scene |
 | **pipewire / wireplumber** | Bluetooth speaker EQ profiles + `goforit` (hardware-specific, predates this rice) |

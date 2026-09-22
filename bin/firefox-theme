@@ -1,22 +1,60 @@
 #!/bin/bash
-# Install the industrial Firefox chrome into the default profile.
-# Firefox must have been launched once so a profile exists.
-# usage: firefox-theme [install|remove]
+# Install the industrial Firefox chrome into a profile.
+#   firefox-theme                 apply to the default profile
+#   firefox-theme list            show profiles
+#   firefox-theme install <name>  apply to a named profile
+#   firefox-theme remove [name]   undo
+# Firefox 155+ keeps profiles under ~/.config/mozilla; older builds use ~/.mozilla.
+set -u
 src=~/.config/firefox
-ini=~/.mozilla/firefox/profiles.ini
-[ -f "$ini" ] || { echo "no Firefox profile yet — launch Firefox once, then re-run"; exit 1; }
-prof=$(awk -F= '/^\[Install/{i=1} i&&/^Default=/{print $2; exit}' "$ini")
-[ -n "$prof" ] || prof=$(awk -F= '/^Default=1/{found=1} /^Path=/{p=$2} found&&p{print p; exit}' "$ini")
-dir=~/.mozilla/firefox/$prof
-[ -d "$dir" ] || { echo "profile dir not found: $dir"; exit 1; }
+for root in ~/.config/mozilla/firefox ~/.mozilla/firefox; do
+    [ -f "$root/profiles.ini" ] && { ini="$root/profiles.ini"; break; }
+done
+[ -n "${ini:-}" ] || { echo "no profiles.ini found — launch Firefox once first" >&2; exit 1; }
+root=$(dirname "$ini")
+
+# name<TAB>path for every profile
+profiles() {
+    awk -F= '
+        /^\[Profile/ { name=""; path=""; next }
+        /^Name=/     { name=substr($0,6) }
+        /^Path=/     { path=substr($0,6); if (name != "") print name "\t" path }
+    ' "$ini"
+}
+# the profile Firefox actually starts with: [Install…] Default=, else Default=1
+default_path() {
+    awk -F= '/^\[Install/{i=1;next} i&&/^Default=/{print substr($0,9); exit}' "$ini"
+}
+
+case "${1:-install}" in
+  list)
+    d=$(default_path)
+    profiles | while IFS=$'\t' read -r n p; do
+        [ "$p" = "$d" ] && echo "* $n  ($p)" || echo "  $n  ($p)"
+    done
+    exit ;;
+esac
+
+want=${2:-}
+if [ -n "$want" ]; then
+    path=$(profiles | awk -F'\t' -v w="$want" '$1==w {print $2; exit}')
+    [ -n "$path" ] || { echo "no profile named '$want'. known:" >&2; "$0" list >&2; exit 1; }
+else
+    path=$(default_path)
+    [ -n "$path" ] || path=$(awk -F= '/^Path=/{print substr($0,6); exit}' "$ini")
+fi
+dir="$root/$path"
+[ -d "$dir" ] || { echo "profile dir missing: $dir" >&2; exit 1; }
 
 case "${1:-install}" in
   install)
     mkdir -p "$dir/chrome"
     ln -sfn "$src/userChrome.css" "$dir/chrome/userChrome.css"
     ln -sfn "$src/user.js" "$dir/user.js"
-    echo "themed $prof — restart Firefox" ;;
+    echo "themed: $path"
+    echo "restart Firefox to see it." ;;
   remove)
     rm -f "$dir/chrome/userChrome.css" "$dir/user.js"
-    echo "removed from $prof — restart Firefox (prefs already set stay until reset)" ;;
+    echo "removed from: $path" ;;
+  *) echo "usage: firefox-theme [list|install|remove] [profile-name]" >&2; exit 1 ;;
 esac
