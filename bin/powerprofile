@@ -1,0 +1,16 @@
+#!/bin/bash
+# power-profiles-daemon over D-Bus (no python-gobject needed).
+# usage: powerprofile            print active profile
+#        powerprofile next       cycle saver -> balanced -> performance
+#        powerprofile <name>     set one
+#        powerprofile auto       saver on battery, balanced on AC (udev calls this)
+D=(org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles)
+get() { busctl get-property "${D[@]}" ActiveProfile | cut -d'"' -f2; }
+set_() { busctl set-property "${D[@]}" ActiveProfile s "$1" && notify-send -a osd -u low "power: $1"; }
+case "$1" in
+  "")    get ;;
+  next)  case "$(get)" in power-saver) set_ balanced ;; balanced) set_ performance ;; *) set_ power-saver ;; esac ;;
+  auto)  ac=$(cat /sys/class/power_supply/AC*/online 2>/dev/null | head -1)
+         [ "$ac" = 1 ] && set_ balanced || set_ power-saver ;;
+  *)     set_ "$1" ;;
+esac

@@ -1,0 +1,20 @@
+#!/bin/bash
+# do-not-disturb via mako modes, plus notification history in rofi.
+# usage: dnd            toggle DND (and refresh the waybar indicator)
+#        dnd status     print "on"/"off"
+#        dnd history    last 20 notifications in rofi
+case "$1" in
+  status)
+    makoctl mode | grep -qx do-not-disturb && echo on || echo off ;;
+  history)
+    makoctl history | awk '
+      /^Notification [0-9]+: / { if (sum != "") print app " · " sum; sub(/^Notification [0-9]+: /,""); sum=$0; app="?"; next }
+      /^  App name: /          { app=substr($0, 13) }
+      END                      { if (sum != "") print app " · " sum }' |
+      rofi -dmenu -p notif -l 12 >/dev/null ;;
+  *)
+    makoctl mode -t do-not-disturb >/dev/null
+    pkill -SIGRTMIN+2 waybar
+    [ "$(makoctl mode | grep -cx do-not-disturb)" = 1 ] \
+      || notify-send -a osd -u low "notifications on" ;;
+esac

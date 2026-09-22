@@ -16,6 +16,9 @@ hl.bind(mod .. " + W",              menu(bin .. "wallpaper"))
 hl.bind(mod .. " + I",              menu(bin .. "wifi"))
 hl.bind(mod .. " + X",              run("hyprlock"))
 hl.bind(mod .. " + N",              run(bin .. "nightlight"))
+hl.bind(mod .. " + SHIFT + N",      run(bin .. "dnd"))
+hl.bind(mod .. " + SHIFT + V",      menu(bin .. "dnd history"))
+hl.bind(mod .. " + F1",             run(bin .. "powerprofile next"))
 hl.bind(mod .. " + SHIFT + B",      run("pkill -SIGUSR1 waybar"))
 
 -- scratchpad terminal: drop-down on the special workspace

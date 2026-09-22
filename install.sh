@@ -23,7 +23,7 @@ sudo pacman -S --needed --noconfirm \
     greetd greetd-tuigreet \
     qt5-wayland qt6-wayland qt6ct \
     ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji \
-    python python-pillow yazi btop fastfetch
+    python python-pillow yazi btop fastfetch power-profiles-daemon
 
 echo "==> ~/.config"
 # drop symlinks into this repo that no longer resolve (leftovers of old setups)
@@ -44,6 +44,11 @@ backup ~/.inputrc; ln -sfn "$REPO/inputrc" ~/.inputrc
 
 echo "==> wallpaper"
 [ -f "$REPO/wallpaper/wall.png" ] || python3 "$REPO/wallpaper/generate.py"
+
+echo "==> power profiles (auto switch on AC/battery)"
+sudo install -Dm644 "$REPO/etc/udev/rules.d/90-power-profile.rules" /etc/udev/rules.d/90-power-profile.rules
+sudo udevadm control --reload
+sudo systemctl enable --now power-profiles-daemon.service 2>/dev/null || true
 
 echo "==> login manager (greetd + tuigreet)"
 sudo install -Dm644 "$REPO/etc/greetd/config.toml" /etc/greetd/config.toml

@@ -1,4 +1,4 @@
-/* industrial: flat graphite strip, hairline amber under the active bits */
+/* industrial: a graphite strip carrying separate plates; amber marks the live bits */
 @define-color bg     #0b0c0e;
 @define-color bg1    #131417;
 @define-color bg2    #1c1e22;
@@ -21,11 +21,32 @@
 }
 
 window#waybar {
-    background: alpha(@bg, 0.88);
+    background: alpha(@bg, 0.85);
     color: @fg;
     border-bottom: 1px solid @edge;
 }
 
+/* every plate */
+#custom-power, #workspaces, #submap, #window, #clock,
+#mpris, #sys, #power-profiles-daemon, #custom-dnd, #network, #bluetooth,
+#pulseaudio, #backlight, #battery, #tray {
+    background: @bg1;
+    border: 1px solid @edge;
+    margin: 4px 2px;
+    padding: 0 10px;
+}
+.modules-left  { margin-left: 6px; }
+.modules-right { margin-right: 6px; }
+
+#custom-power {
+    color: @amber;
+    font-size: 13px;
+    padding: 0 11px;
+    border-color: @amber;
+}
+#custom-power:hover { background: @amber; color: @bg; }
+
+#workspaces { padding: 0; }
 #workspaces button {
     padding: 0 9px;
     color: @dim;
@@ -34,29 +55,43 @@ window#waybar {
     transition: none;
 }
 #workspaces button.empty  { color: @edge; }
-#workspaces button.active { color: @amber; border-bottom: 1px solid @amber; }
+#workspaces button.active { color: @amber; border-bottom: 1px solid @amber; background: @bg2; }
 #workspaces button.urgent { color: @red; }
 #workspaces button:hover  { background: @bg2; color: @fg; box-shadow: none; text-shadow: none; }
 
-#submap { color: @amber; padding: 0 8px; }
-#window { color: @dim; padding: 0 12px; }
-window#waybar.empty #window { padding: 0; }
+#submap { color: @amber; }
+#window { color: @dim; }
+window#waybar.empty #window { background: transparent; border-color: transparent; padding: 0; margin: 0; }
 
-#clock { color: @fg; font-weight: 700; padding: 0 12px; }
+#clock { color: @fg; font-weight: 700; padding: 0 14px; }
 
-#mpris, #cpu, #memory, #temperature, #backlight, #pulseaudio, #network, #bluetooth, #battery, #tray {
-    padding: 0 10px;
-    color: @fg;
-    border-left: 1px solid @edge;
-}
-#mpris { color: @dim; }
-#mpris.playing { color: @fg; }
+/* sys cluster: one plate, thin dividers between readouts */
+#sys { padding: 0; }
+#cpu, #memory, #temperature { padding: 0 10px; }
+#memory, #temperature { border-left: 1px solid @edge; }
 #temperature.critical { color: @red; }
+
+#mpris { color: @fg; }
+#mpris.paused { color: @dim; }
+
+#power-profiles-daemon { padding: 0 11px; font-size: 13px; color: @dim; }
+#power-profiles-daemon.performance { color: @amber; border-color: @amber; }
+#power-profiles-daemon.balanced    { color: @fg; }
+#power-profiles-daemon.power-saver { color: @olive; }
+
+#custom-dnd { color: @amber; padding: 0 11px; font-size: 13px; }
+#custom-dnd.empty { padding: 0; margin: 0; border: none; }
+
 #pulseaudio.muted { color: @dim; }
 #battery.warning  { color: @amber; }
-#battery.critical:not(.charging) { color: @red; }
-#battery.charging, #battery.plugged { color: @olive; }
+#battery.critical:not(.charging) { color: @red; border-color: @red; }
+
 #tray > .passive { -gtk-icon-effect: dim; }
+#tray > .needs-attention { -gtk-icon-effect: highlight; }
+
+/* hover feedback on anything clickable */
+#network:hover, #bluetooth:hover, #pulseaudio:hover, #power-profiles-daemon:hover,
+#cpu:hover, #memory:hover, #mpris:hover, #clock:hover { background: @bg2; }
 
 tooltip {
     background: @bg;

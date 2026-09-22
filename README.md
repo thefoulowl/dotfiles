@@ -10,7 +10,7 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 | Piece | Notes |
 |---|---|
 | **hyprland** | dwindle, 4/8 gaps, 1px amber border, 0 rounding, light blur, snappy 0.3s curves, 3-finger workspace swipe |
-| **waybar** | flat 26px strip, uppercase text readouts (CPU/MEM/BRI/VOL/BAT), mpris, hairline amber under the active workspace |
+| **waybar** | plated 30px strip: Arch button → power menu, workspaces, window, clock+date, mpris, cpu/mem/temp cluster, power profile, DND, wifi, bluetooth, volume, backlight, battery, tray — every plate clickable and scrollable |
 | **rofi** | launcher, run, window switcher, clipboard, wifi, power, wallpaper — all one flat theme, amber left-rule on selection |
 | **foot** | terminal, 92% alpha, beam cursor, amber selection |
 | **mako** | notifications, top-right, 1px edge, amber progress |
@@ -19,6 +19,8 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 | **hypridle** | dim at 5 min, lock at 10, screen off at 15, lock before sleep |
 | **hyprpaper** | generated wallpaper (`wallpaper/generate.py`): engineering grid, horizon, amber corner brackets — no binary assets |
 | **hyprsunset** | night light toggle, remembered across logins |
+| **power-profiles** | `bin/powerprofile` over D-Bus; udev flips to power-saver on unplug, balanced on AC; bar icon + `Super+F1` cycles |
+| **mako DND** | `bin/dnd` toggles do-not-disturb (bell appears in the bar) and lists notification history in rofi |
 | **greetd + tuigreet** | TUI login, remembers your user, launches Hyprland |
 | **GTK 3/4** | Adwaita-dark recoloured graphite/amber, no CSD buttons |
 | **pipewire / wireplumber** | Bluetooth speaker EQ profiles + `goforit` (hardware-specific, predates this rice) |
@@ -44,6 +46,9 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 | `Super+I` | wifi picker |
 | `Super+W` | wallpaper picker (`~/Pictures/wallpapers`) |
 | `Super+N` | night light |
+| `Super+Shift+N` | do-not-disturb toggle |
+| `Super+Shift+V` | notification history |
+| `Super+F1` | cycle power profile |
 | `Super+X` | lock |
 | `Super+Escape` | power menu |
 | `Super+Shift+B` | toggle bar |
