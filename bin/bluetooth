@@ -11,8 +11,15 @@ if [ "$1" = status ]; then
 fi
 
 powered=$(bluetoothctl show 2>/dev/null | awk '/Powered:/{print $2}')
+blocked=$(rfkill list bluetooth 2>/dev/null | grep -qE "Soft blocked: yes" && echo yes || echo no)
 {
-    [ "$powered" = yes ] && echo "power off" || echo "power on"
+    if [ "$powered" = yes ]; then
+        echo "power off"
+    elif [ "$blocked" = yes ]; then
+        echo "power on (unblock rfkill)"
+    else
+        echo "power on"
+    fi
     if [ "$powered" = yes ]; then
         while read -r _ mac name; do
             printf '%s  [%s]  %s\n' "$name" "$(conn_of "$mac")" "$mac"
@@ -28,7 +35,8 @@ powered=$(bluetoothctl show 2>/dev/null | awk '/Powered:/{print $2}')
 } | rofi -dmenu -i -p bt -l 12 | {
     read -r choice
     case "$choice" in
-        "power on")  bluetoothctl power on  >/dev/null; notify-send -a osd -u low "bluetooth on" ;;
+        "power on"*) rfkill unblock bluetooth 2>/dev/null; bluetoothctl power on >/dev/null
+                     notify-send -a osd -u low "bluetooth on" ;;
         "power off") bluetoothctl power off >/dev/null; notify-send -a osd -u low "bluetooth off" ;;
         "buds:"*|"zeb:"*)
             dev=${choice%%:*}; prof=$(echo "$choice" | awk '{print $2}')

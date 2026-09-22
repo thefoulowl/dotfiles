@@ -98,11 +98,13 @@
     },
     "bluetooth": {
         "format": "<span color='#7d7a72'>󰂯</span>",
-        "format-off": "",
-        "format-disabled": "",
+        "format-off": "<span color='#7d7a72'>󰂲</span>",
+        "format-disabled": "<span color='#7d7a72'>󰂲</span>",
         "format-connected": "<span color='#e0a030'>󰂱</span> {device_alias}",
         "format-connected-battery": "<span color='#e0a030'>󰂱</span> {device_alias} {device_battery_percentage}%",
         "tooltip-format": "bluetooth menu",
+        "tooltip-format-off": "bluetooth off/blocked — click to open the menu",
+        "tooltip-format-disabled": "bluetooth off/blocked — click to open the menu",
         "tooltip-format-connected": "{device_enumerate}",
         "on-click": "~/.local/bin/bluetooth",
         "on-click-right": "~/.local/bin/goforit"
