@@ -50,11 +50,12 @@ case "${1:-install}" in
   install)
     mkdir -p "$dir/chrome"
     ln -sfn "$src/userChrome.css" "$dir/chrome/userChrome.css"
+    ln -sfn "$src/userContent.css" "$dir/chrome/userContent.css"
     ln -sfn "$src/user.js" "$dir/user.js"
     echo "themed: $path"
     echo "restart Firefox to see it." ;;
   remove)
-    rm -f "$dir/chrome/userChrome.css" "$dir/user.js"
+    rm -f "$dir/chrome/userChrome.css" "$dir/chrome/userContent.css" "$dir/user.js"
     echo "removed from: $path" ;;
   *) echo "usage: firefox-theme [list|install|remove] [profile-name]" >&2; exit 1 ;;
 esac

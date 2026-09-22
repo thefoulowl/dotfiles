@@ -1,0 +1,15 @@
+/* Content-side: make Firefox's own pages match the chrome.
+ * Installed by bin/firefox-theme alongside userChrome.css. */
+@-moz-document url-prefix("about:blank"), url-prefix("about:newtab"), url-prefix("about:home") {
+  :root, body { background: #0b0c0e !important; }
+}
+@-moz-document url-prefix("about:") {
+  :root {
+    --in-content-page-background: #0b0c0e !important;
+    --in-content-box-background: #131417 !important;
+    --in-content-page-color: #d6d3c9 !important;
+    --in-content-accent-color: #e0a030 !important;
+    --in-content-border-color: #2a2d33 !important;
+    --link-color: #e0a030 !important;
+  }
+}
