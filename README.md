@@ -53,7 +53,7 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 
 ```sh
 git clone https://github.com/thefoulowl/dotfiles ~/dotfiles
-~/dotfiles/install.sh    # asks for sudo: packages + greetd
+~/dotfiles/install.sh    # as your user; it sudo's for packages + greetd
 ```
 
 `~/.config/*` are symlinks into the repo, so editing live configs edits the

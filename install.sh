@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 # Hyprland setup, Arch. Installs packages, symlinks ~/.config to this repo
 # (so edits stay tracked), installs greetd as the login manager.
+# Run as your normal user (NOT sudo ./install.sh — it sudo's the bits that need it).
 # Safe to re-run; anything replaced is moved to *.bak-<timestamp>.
 set -euo pipefail
+if [ "$(id -u)" -eq 0 ]; then
+    echo "run as your user, not root: ./install.sh  (it calls sudo where needed)" >&2
+    exit 1
+fi
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TS="$(date +%Y%m%d-%H%M%S)"
 backup() { if [ -e "$1" ] && [ ! -L "$1" ]; then mv "$1" "$1.bak-$TS"; echo "    backed up $1"; fi; }
@@ -34,6 +39,8 @@ done
 backup ~/.config/wallpaper
 ln -sfn "$REPO/wallpaper" ~/.config/wallpaper
 for b in "$REPO"/bin/*; do ln -sfn "$b" ~/.local/bin/"$(basename "$b")"; done
+backup ~/.bashrc;  ln -sfn "$REPO/bashrc"  ~/.bashrc
+backup ~/.inputrc; ln -sfn "$REPO/inputrc" ~/.inputrc
 
 echo "==> wallpaper"
 [ -f "$REPO/wallpaper/wall.png" ] || python3 "$REPO/wallpaper/generate.py"

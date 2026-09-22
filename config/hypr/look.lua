@@ -33,7 +33,6 @@ hl.config({
     },
     animations = { enabled = true },
     dwindle = {
-        pseudotile = true,
         preserve_split = true,
         force_split = 2,
     },
@@ -53,7 +52,6 @@ hl.config({
         disable_splash_rendering = true,
         force_default_wallpaper = 0,
         focus_on_activate = true,
-        vfr = true,
         background_color = 0xff0b0c0e,
     },
     cursor = { inactive_timeout = 5 },
