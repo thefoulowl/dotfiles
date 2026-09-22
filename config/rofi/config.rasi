@@ -1,5 +1,6 @@
 configuration {
     modi: "window";
+    // dmenu-mode menus (powermenu, wallpaper, opacity, clipmenu) reuse this theme
     font: "JetBrainsMono Nerd Font 11";
     show-icons: false;
 }

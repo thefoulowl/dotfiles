@@ -37,6 +37,7 @@ sudo pacman -S --needed --noconfirm \
     picom ttf-jetbrains-mono-nerd \
     i3lock xss-lock maim brightnessctl rofi dunst libnotify xcape \
     feh python python-pillow fastfetch \
+    clipmenu redshift xorg-xprop \
     ly
 mkdir -p ~/Pictures
 
@@ -91,8 +92,9 @@ client.urgent            $urgent   $urgent   $bg    $urgent    $urgent
 
 exec --no-startup-id picom --config ~/.config/picom/picom.conf
 # wallpaper (generated from the palette by ~/.config/wallpaper/generate.py);
-# exec_always so it's re-applied on restart too, not just first login
-exec_always --no-startup-id feh --no-fehbg --bg-fill ~/.config/wallpaper/wall.png
+# exec_always so they're re-applied on restart too, not just first login
+exec_always --no-startup-id ~/.local/bin/wallpaper restore
+exec_always --no-startup-id ~/.local/bin/nightlight restore
 # focus-history daemon runs as a systemd --user service instead (more reliable
 # than i3's own exec autostart, which wasn't firing reliably on this machine
 # for `i3-msg restart` — see i3-focus-history.service)
@@ -103,14 +105,14 @@ exec_always --no-startup-id feh --no-fehbg --bg-fill ~/.config/wallpaper/wall.pn
 
 # Use pactl to adjust volume in PulseAudio.
 set $refresh_i3status killall -SIGUSR1 i3status
-bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +10% && $refresh_i3status
-bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -10% && $refresh_i3status
-bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
+bindsym XF86AudioRaiseVolume exec --no-startup-id ~/.local/bin/osd vol up
+bindsym XF86AudioLowerVolume exec --no-startup-id ~/.local/bin/osd vol down
+bindsym XF86AudioMute exec --no-startup-id ~/.local/bin/osd vol mute
 bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
 
 # Brightness
-bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set +10%
-bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 10%-
+bindsym XF86MonBrightnessUp exec --no-startup-id ~/.local/bin/osd bri up
+bindsym XF86MonBrightnessDown exec --no-startup-id ~/.local/bin/osd bri down
 
 # Screenshots (maim): full screen / region select
 bindsym $mod+p exec --no-startup-id maim ~/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png
@@ -118,6 +120,14 @@ bindsym $mod+Shift+p exec --no-startup-id maim -s ~/Pictures/screenshot-$(date +
 
 # Lock screen
 bindsym $mod+Shift+x exec --no-startup-id i3lock -c 101014
+
+# rofi menus + toggles (scripts in ~/.local/bin)
+bindsym $mod+grave exec --no-startup-id ~/.local/bin/powermenu
+bindsym $mod+Shift+w exec --no-startup-id ~/.local/bin/wallpaper
+bindsym $mod+o exec --no-startup-id ~/.local/bin/opacity
+bindsym $mod+n exec --no-startup-id ~/.local/bin/nightlight
+bindsym $mod+c exec --no-startup-id env CM_LAUNCHER=rofi clipmenu
+bindsym $mod+b bar mode toggle
 
 # Use Mouse+$mod to drag floating windows to their wanted position
 floating_modifier $mod
@@ -139,6 +149,16 @@ bindsym $mod+Return fullscreen disable; exec alacritty
 # splitting the screen with whatever was already there. Scoped to "normal"
 # windows so dialogs, file pickers and popups keep their natural size.
 for_window [window_type="normal"] fullscreen enable, focus
+# ...except windows launched for split-screen: a terminal opened with
+# $mod+Shift+Return tiles next to the current window instead of over it.
+# (for_window rules all run in config order, so this one wins.)
+for_window [class="^tile$"] fullscreen disable
+bindsym $mod+Shift+Return fullscreen disable; exec alacritty --class tile
+
+# split-screen: un-maximize every window on this workspace so the tiling
+# layout underneath (set with $mod+h / $mod+v) is actually visible.
+# $mod+f re-maximizes the focused one.
+bindsym $mod+Shift+f [workspace="__focused__"] fullscreen disable
 
 # kill focused window
 bindsym $mod+Shift+q kill
@@ -649,6 +669,9 @@ white   = "#ffffff"
 key = "Return"
 mods = "Shift"
 chars = "\\u001b\\r"
+
+[selection]
+save_to_clipboard = true
 __DOTFILE_EOF__
 chmod 644 $HOME/.config/alacritty/alacritty.toml
 palette $HOME/.config/alacritty/alacritty.toml
@@ -668,11 +691,6 @@ shadow-offset-y = -14;
 corner-radius = 6;
 round-borders = 1;
 
-opacity-rule = [
-  "92:class_g = 'Alacritty'",
-  "100:class_g ?= 'firefox'"
-];
-
 fading = true;
 fade-in-step = 0.05;
 fade-out-step = 0.05;
@@ -687,6 +705,7 @@ backup $HOME/.config/rofi/config.rasi
 cat > $HOME/.config/rofi/config.rasi <<'__DOTFILE_EOF__'
 configuration {
     modi: "window";
+    // dmenu-mode menus (powermenu, wallpaper, opacity, clipmenu) reuse this theme
     font: "JetBrainsMono Nerd Font 11";
     show-icons: false;
 }
@@ -757,6 +776,7 @@ order += "wireless _first_"
 order += "ethernet _first_"
 order += "battery all"
 order += "memory"
+order += "volume master"
 order += "tztime local"
 
 wireless _first_ {
@@ -786,6 +806,12 @@ memory {
 
 tztime local {
         format = " %Y-%m-%d  %H:%M"
+}
+
+volume master {
+        format = " %volume"
+        format_muted = " muted"
+        device = "pulse"
 }
 __DOTFILE_EOF__
 chmod 644 $HOME/.config/i3status/config
@@ -974,6 +1000,10 @@ export PATH="$HOME/.local/bin:$PATH"
 
 # system summary on every new terminal
 command -v fastfetch >/dev/null && fastfetch
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/thefoulowl/.local/bin:$PATH"
 __DOTFILE_EOF__
 chmod 644 $HOME/.bashrc
 palette $HOME/.bashrc
@@ -1082,6 +1112,131 @@ print(f"wrote wall.png ({W}x{H})")
 __DOTFILE_EOF__
 chmod 755 $HOME/.config/wallpaper/generate.py
 palette $HOME/.config/wallpaper/generate.py
+echo "  $HOME/.local/bin/osd"
+mkdir -p "$(dirname $HOME/.local/bin/osd)"
+backup $HOME/.local/bin/osd
+cat > $HOME/.local/bin/osd <<'__DOTFILE_EOF__'
+#!/bin/bash
+# On-screen display for volume/brightness via dunst progress bar.
+# usage: osd vol up|down|mute   |   osd bri up|down
+case "$1" in
+  vol)
+    case "$2" in
+      up)   wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ 2>/dev/null ;;
+      down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- 2>/dev/null ;;
+      mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle 2>/dev/null ;;
+    esac
+    v=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)
+    pct=$(echo "$v" | awk '{printf "%d", $2*100}')
+    if [[ $v == *MUTED* ]]; then
+      dunstify -a osd -u low -r 9991 -h int:value:0 "󰝟 Muted"
+    else
+      dunstify -a osd -u low -r 9991 -h int:value:"$pct" "  Volume ${pct}%"
+    fi
+    pkill -RTMIN+10 i3status 2>/dev/null ;;
+  bri)
+    case "$2" in
+      up)   brightnessctl -q set +5% ;;
+      down) brightnessctl -q set 5%- ;;
+    esac
+    pct=$(brightnessctl -m | cut -d, -f4 | tr -d %)
+    dunstify -a osd -u low -r 9992 -h int:value:"$pct" "  Brightness ${pct}%" ;;
+esac
+__DOTFILE_EOF__
+chmod 755 $HOME/.local/bin/osd
+palette $HOME/.local/bin/osd
+echo "  $HOME/.local/bin/powermenu"
+mkdir -p "$(dirname $HOME/.local/bin/powermenu)"
+backup $HOME/.local/bin/powermenu
+cat > $HOME/.local/bin/powermenu <<'__DOTFILE_EOF__'
+#!/bin/bash
+# Power menu via rofi: lock / logout / suspend / reboot / shutdown.
+# usage: powermenu
+choice=$(printf '  lock\n󰍃  logout\n󰤄  suspend\n󰜉  reboot\n󰐥  shutdown' \
+         | rofi -dmenu -i -p "" -l 5)
+case "${choice##* }" in
+  lock)     i3lock -c 101014 ;;
+  logout)   i3-msg exit ;;
+  suspend)  systemctl suspend ;;
+  reboot)   systemctl reboot ;;
+  shutdown) systemctl poweroff ;;
+esac
+__DOTFILE_EOF__
+chmod 755 $HOME/.local/bin/powermenu
+palette $HOME/.local/bin/powermenu
+echo "  $HOME/.local/bin/wallpaper"
+mkdir -p "$(dirname $HOME/.local/bin/wallpaper)"
+backup $HOME/.local/bin/wallpaper
+cat > $HOME/.local/bin/wallpaper <<'__DOTFILE_EOF__'
+#!/bin/bash
+# Wallpaper picker. Drop images in ~/Pictures/wallpapers; the generated
+# wall.png is always offered too. The choice is remembered across restarts.
+# usage: wallpaper           pick one with rofi
+#        wallpaper restore   re-apply the last choice (i3 runs this on start)
+DIR=~/Pictures/wallpapers
+DEFAULT=~/.config/wallpaper/wall.png
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper
+case "$1" in
+  restore)
+    f=$(cat "$STATE" 2>/dev/null); [ -f "$f" ] || f=$DEFAULT
+    feh --no-fehbg --bg-fill "$f" ;;
+  *)
+    mkdir -p "$DIR" "$(dirname "$STATE")"
+    choice=$( { echo "generated (wall.png)"; ls "$DIR"; } | rofi -dmenu -i -p "wallpaper")
+    [ -n "$choice" ] || exit 0
+    [[ $choice == generated* ]] && f=$DEFAULT || f=$DIR/$choice
+    feh --no-fehbg --bg-fill "$f" && echo "$f" > "$STATE" ;;
+esac
+__DOTFILE_EOF__
+chmod 755 $HOME/.local/bin/wallpaper
+palette $HOME/.local/bin/wallpaper
+echo "  $HOME/.local/bin/opacity"
+mkdir -p "$(dirname $HOME/.local/bin/opacity)"
+backup $HOME/.local/bin/opacity
+cat > $HOME/.local/bin/opacity <<'__DOTFILE_EOF__'
+#!/bin/bash
+# Set the focused window's opacity. Uses _NET_WM_WINDOW_OPACITY, which picom
+# honours live, so it's per-window and needs no restart. 100 removes it.
+# usage: opacity        pick a level with rofi
+#        opacity 80     set directly (percent)
+win=$(xprop -root _NET_ACTIVE_WINDOW | awk '{print $NF}')
+pct=${1:-$(printf '100\n90\n80\n70\n60\n50' | rofi -dmenu -p "opacity %" -l 6)}
+[[ $pct =~ ^[0-9]+$ ]] || exit 0
+if [ "$pct" -ge 100 ]; then
+  xprop -id "$win" -remove _NET_WM_WINDOW_OPACITY
+else
+  xprop -id "$win" -f _NET_WM_WINDOW_OPACITY 32c \
+        -set _NET_WM_WINDOW_OPACITY $(( pct * 0xffffffff / 100 ))
+fi
+__DOTFILE_EOF__
+chmod 755 $HOME/.local/bin/opacity
+palette $HOME/.local/bin/opacity
+echo "  $HOME/.local/bin/nightlight"
+mkdir -p "$(dirname $HOME/.local/bin/nightlight)"
+backup $HOME/.local/bin/nightlight
+cat > $HOME/.local/bin/nightlight <<'__DOTFILE_EOF__'
+#!/bin/bash
+# Toggle a warm tint (blue-light filter) with redshift in one-shot mode, so
+# there's no daemon to manage. State is a file so it survives i3 restarts.
+# usage: nightlight           toggle
+#        nightlight restore   re-apply if it was on (i3 runs this on start)
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/nightlight
+on()  { redshift -P -O 3000 >/dev/null 2>&1; }
+off() { redshift -x >/dev/null 2>&1; }
+case "$1" in
+  restore) [ -e "$STATE" ] && on ;;
+  *)
+    if [ -e "$STATE" ]; then
+      off; rm -f "$STATE"
+      dunstify -a osd -u low -r 9992 "󰖨  Night light off"
+    else
+      on; mkdir -p "$(dirname "$STATE")"; touch "$STATE"
+      dunstify -a osd -u low -r 9992 "󰖔  Night light on"
+    fi ;;
+esac
+__DOTFILE_EOF__
+chmod 755 $HOME/.local/bin/nightlight
+palette $HOME/.local/bin/nightlight
 
 echo "==> Generating wallpaper"
 (cd "$HOME/.config/wallpaper" && python3 generate.py)
@@ -1554,7 +1709,7 @@ sudo sed -i "s|^battery_id = .*|battery_id = ${BAT:-null}|" /etc/ly/config.ini
 
 echo "==> Enabling services"
 systemctl --user daemon-reload
-systemctl --user enable --now i3-focus-history.service battery-warn.timer xss-lock.service xcape.service
+systemctl --user enable --now i3-focus-history.service battery-warn.timer xss-lock.service xcape.service clipmenud.service
 sudo systemctl enable ly@tty1.service
 
 echo

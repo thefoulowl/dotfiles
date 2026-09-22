@@ -15,6 +15,8 @@ window at a time, Windows-style Alt+Tab.
 | **i3status** | wifi / battery / memory / clock with Nerd Font glyphs |
 | **dmenu + rofi** | dmenu for launching, rofi for the window picker |
 | **dunst** | notifications, plus a systemd timer that warns at 15% battery |
+| **rofi menus** | power menu, wallpaper picker, per-window opacity, clipboard history (clipmenu) |
+| **nightlight** | redshift warm-tint toggle, remembered across restarts |
 | **ly** | TUI login manager, themed to match, remembers your user |
 | **i3lock** | PAM config that skips `pam_faillock`, so a typo can't lock you out for 10 min |
 | **focus_history.py** | small daemon giving Alt+Tab real MRU cycling and minimize/restore |
@@ -38,6 +40,12 @@ window at a time, Windows-style Alt+Tab.
 | `$mod+Shift+space` | toggle floating |
 | `$mod+1..0` / `$mod+Tab` | workspaces / bounce to previous |
 | `$mod+Shift+x` | lock screen |
+| `` $mod+` `` | power menu (lock / logout / suspend / reboot / shutdown) |
+| `$mod+Shift+w` | wallpaper picker (`~/Pictures/wallpapers`) |
+| `$mod+o` | opacity of the focused window |
+| `$mod+n` | night light toggle |
+| `$mod+c` | clipboard history |
+| `$mod+b` | show / hide the bar |
 | `$mod+p` / `$mod+Shift+p` | screenshot / region screenshot → `~/Pictures` |
 | `$mod+Shift+q` | close window |
 | `$mod+Shift+c` / `$mod+Shift+r` | reload / restart i3 |

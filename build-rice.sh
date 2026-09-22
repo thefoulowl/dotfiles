@@ -32,6 +32,8 @@ USER_FILES=(
     config/systemd/user/xss-lock.service
     config/systemd/user/xcape.service
 )
+# scripts: repo path -> $HOME/.local/bin/<name>
+BIN_FILES=(bin/osd bin/powermenu bin/wallpaper bin/opacity bin/nightlight)
 # system files: repo path -> absolute install path
 SYSTEM_FILES=(
     etc/pam.d/i3lock
@@ -92,6 +94,7 @@ sudo pacman -S --needed --noconfirm \
     picom ttf-jetbrains-mono-nerd \
     i3lock xss-lock maim brightnessctl rofi dunst libnotify xcape \
     feh python python-pillow fastfetch \
+    clipmenu redshift xorg-xprop \
     ly
 mkdir -p ~/Pictures
 
@@ -105,6 +108,7 @@ done
 emit_file inputrc '$HOME/.inputrc' 644
 emit_file bashrc '$HOME/.bashrc' 644
 emit_file wallpaper/generate.py '$HOME/.config/wallpaper/generate.py' 755
+for f in "${BIN_FILES[@]}"; do emit_file "$f" "\$HOME/.local/$f" 755; done
 cat <<'BODY'
 
 echo "==> Generating wallpaper"
@@ -125,7 +129,7 @@ sudo sed -i "s|^battery_id = .*|battery_id = ${BAT:-null}|" /etc/ly/config.ini
 
 echo "==> Enabling services"
 systemctl --user daemon-reload
-systemctl --user enable --now i3-focus-history.service battery-warn.timer xss-lock.service xcape.service
+systemctl --user enable --now i3-focus-history.service battery-warn.timer xss-lock.service xcape.service clipmenud.service
 sudo systemctl enable ly@tty1.service
 
 echo

@@ -20,6 +20,7 @@ sudo pacman -S --needed --noconfirm \
     picom ttf-jetbrains-mono-nerd \
     i3lock xss-lock maim brightnessctl rofi dunst libnotify xcape \
     feh python python-pillow fastfetch \
+    clipmenu redshift xorg-xprop \
     ly
 
 echo "==> Linking ~/.config"
@@ -53,7 +54,7 @@ sudo sed -i "s|^battery_id = .*|battery_id = ${BAT:-null}|" /etc/ly/config.ini
 
 echo "==> Enabling services"
 systemctl --user daemon-reload
-systemctl --user enable --now i3-focus-history.service battery-warn.timer xcape.service xss-lock.service
+systemctl --user enable --now i3-focus-history.service battery-warn.timer xcape.service xss-lock.service clipmenud.service
 sudo systemctl enable ly@tty1.service
 
 echo

@@ -1,0 +1,19 @@
+#!/bin/bash
+# Toggle a warm tint (blue-light filter) with redshift in one-shot mode, so
+# there's no daemon to manage. State is a file so it survives i3 restarts.
+# usage: nightlight           toggle
+#        nightlight restore   re-apply if it was on (i3 runs this on start)
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/nightlight
+on()  { redshift -P -O 3000 >/dev/null 2>&1; }
+off() { redshift -x >/dev/null 2>&1; }
+case "$1" in
+  restore) [ -e "$STATE" ] && on ;;
+  *)
+    if [ -e "$STATE" ]; then
+      off; rm -f "$STATE"
+      dunstify -a osd -u low -r 9992 "󰖨  Night light off"
+    else
+      on; mkdir -p "$(dirname "$STATE")"; touch "$STATE"
+      dunstify -a osd -u low -r 9992 "󰖔  Night light on"
+    fi ;;
+esac

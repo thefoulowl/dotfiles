@@ -44,8 +44,9 @@ client.urgent            $urgent   $urgent   $bg    $urgent    $urgent
 
 exec --no-startup-id picom --config ~/.config/picom/picom.conf
 # wallpaper (generated from the palette by ~/.config/wallpaper/generate.py);
-# exec_always so it's re-applied on restart too, not just first login
-exec_always --no-startup-id feh --no-fehbg --bg-fill ~/.config/wallpaper/wall.png
+# exec_always so they're re-applied on restart too, not just first login
+exec_always --no-startup-id ~/.local/bin/wallpaper restore
+exec_always --no-startup-id ~/.local/bin/nightlight restore
 # focus-history daemon runs as a systemd --user service instead (more reliable
 # than i3's own exec autostart, which wasn't firing reliably on this machine
 # for `i3-msg restart` — see i3-focus-history.service)
@@ -71,6 +72,14 @@ bindsym $mod+Shift+p exec --no-startup-id maim -s ~/Pictures/screenshot-$(date +
 
 # Lock screen
 bindsym $mod+Shift+x exec --no-startup-id i3lock -c 101014
+
+# rofi menus + toggles (scripts in ~/.local/bin)
+bindsym $mod+grave exec --no-startup-id ~/.local/bin/powermenu
+bindsym $mod+Shift+w exec --no-startup-id ~/.local/bin/wallpaper
+bindsym $mod+o exec --no-startup-id ~/.local/bin/opacity
+bindsym $mod+n exec --no-startup-id ~/.local/bin/nightlight
+bindsym $mod+c exec --no-startup-id env CM_LAUNCHER=rofi clipmenu
+bindsym $mod+b bar mode toggle
 
 # Use Mouse+$mod to drag floating windows to their wanted position
 floating_modifier $mod
