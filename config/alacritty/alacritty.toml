@@ -39,3 +39,6 @@ white   = "#ffffff"
 key = "Return"
 mods = "Shift"
 chars = "\\u001b\\r"
+
+[selection]
+save_to_clipboard = true

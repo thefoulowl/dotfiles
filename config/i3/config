@@ -92,6 +92,16 @@ bindsym $mod+Return fullscreen disable; exec alacritty
 # splitting the screen with whatever was already there. Scoped to "normal"
 # windows so dialogs, file pickers and popups keep their natural size.
 for_window [window_type="normal"] fullscreen enable, focus
+# ...except windows launched for split-screen: a terminal opened with
+# $mod+Shift+Return tiles next to the current window instead of over it.
+# (for_window rules all run in config order, so this one wins.)
+for_window [class="^tile$"] fullscreen disable
+bindsym $mod+Shift+Return fullscreen disable; exec alacritty --class tile
+
+# split-screen: un-maximize every window on this workspace so the tiling
+# layout underneath (set with $mod+h / $mod+v) is actually visible.
+# $mod+f re-maximizes the focused one.
+bindsym $mod+Shift+f [workspace="__focused__"] fullscreen disable
 
 # kill focused window
 bindsym $mod+Shift+q kill

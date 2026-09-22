@@ -32,6 +32,9 @@ window at a time, Windows-style Alt+Tab.
 | `$mod+Shift+underscore` | restore last minimized window |
 | `$mod+m` | minimize everything on the workspace |
 | `$mod+f` | toggle fullscreen (see the tiling layout underneath) |
+| `$mod+Shift+f` | split screen: un-maximize every window on the workspace |
+| `$mod+Shift+Return` | new terminal tiled *next to* the current window |
+| `$mod+h` / `$mod+v` | next window splits horizontally / vertically |
 | `$mod+Shift+space` | toggle floating |
 | `$mod+1..0` / `$mod+Tab` | workspaces / bounce to previous |
 | `$mod+Shift+x` | lock screen |
