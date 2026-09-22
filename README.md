@@ -30,6 +30,7 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 | **satty** | screenshots open in an annotator before they land in `~/Pictures/shots` |
 | **idle-guard** | pauses hypridle while a player is playing or a window is fullscreen, so films don't get locked mid-scene |
 | **pipewire / wireplumber** | Bluetooth speaker EQ profiles + `goforit` (hardware-specific, predates this rice) |
+| **neovim** | `lua/plugins/*.lua`, one file per plugin — matches typecraft's "Neovim for Newbs"; `lazy-lock.json` pins versions |
 
 ## Keys (`Super` = mod)
 

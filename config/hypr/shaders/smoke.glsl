@@ -69,21 +69,8 @@ vec4 hook() {
     vec2 p   = vec2(uv.x * ar, uv.y);
     float t  = float(frame) / FPS;
 
-    /* ── base + engineering grid ─────────────────────────────────── */
+    /* ── base ────────────────────────────────────────────────────── */
     vec3 col = BG;
-    vec2 g  = mod(px, 48.0);
-    vec2 g2 = mod(px, 240.0);
-    float minor = min(step(g.x, 1.0) + step(g.y, 1.0), 1.0);
-    float major = min(step(g2.x, 1.0) + step(g2.y, 1.0), 1.0);
-    col = mix(col, GRID,  minor * 0.45);
-    col = mix(col, GRID2, major * 0.7);
-
-    /* horizon with tick marks, two thirds down */
-    float hy = res.y * 0.66;
-    col = mix(col, DIM, (1.0 - smoothstep(0.0, 1.6, abs(px.y - hy))) * 0.55);
-    float tick = step(mod(px.x, 240.0), 1.0) *
-                 (1.0 - smoothstep(0.0, 10.0, abs(px.y - hy)));
-    col = mix(col, DIM, tick * 0.45);
 
     /* ── smoke: fbm advected through the flow, twice warped ──────── */
     vec2 q  = p * 2.6;
@@ -105,29 +92,14 @@ vec4 hook() {
     float body = 1.0 - smoothstep(0.05, 0.58, length((uv - c) * vec2(ar * 0.58, 1.0)));
     body = max(body, (1.0 - smoothstep(0.62, 1.0, uv.y)) * 0.30);   // haze along the floor
     body *= 0.75 + 0.25 * fbm2(q * 0.35 + t * 0.02);                 // ragged, not a disc
-    float edge = smoothstep(0.0, 0.14, uv.x) * smoothstep(1.0, 0.86, uv.x) *
-                 smoothstep(0.0, 0.08, uv.y) * smoothstep(1.0, 0.92, uv.y);
-    float dens = d * body * edge * 0.68;
+    float dens = d * body * 0.68;          // no edge falloff: it reaches the sides
 
     col = mix(col, SMOKE, clamp(dens, 0.0, 1.0));
 
-    /* ── amber: an ember low in the smoke, and the corner brackets ── */
+    /* ── amber: an ember low in the smoke ─────────────────────────── */
     vec2 ember = vec2((0.34 + 0.16 * sin(t * 0.043)) * ar, 0.90);
     float gl = exp(-length(p - ember) * 16.0) * (0.6 + 0.2 * sin(t * 0.8));
     col += AMBER * gl * 0.40 * (0.5 + dens);
-
-    float m = 0.035 * res.y, L = 0.022 * res.x, th = max(1.5, res.x / 1300.0);
-    float br = 0.0;
-    for (int i = 0; i < 4; i++) {
-        vec2 corner = vec2(i == 0 || i == 2 ? m : res.x - m,
-                           i <  2           ? m : res.y - m);
-        vec2 dir    = vec2(i == 0 || i == 2 ? 1.0 : -1.0,
-                           i <  2           ? 1.0 : -1.0);
-        vec2 r = (px - corner) * dir;                 // inward-positive
-        br += step(0.0, r.x) * step(r.x, L) * step(abs(r.y), th);
-        br += step(0.0, r.y) * step(r.y, L) * step(abs(r.x), th);
-    }
-    col = mix(col, AMBER, clamp(br, 0.0, 1.0));
 
     /* a little grain so flat areas don't band on a dark panel */
     col += (hash(px + fract(t)) - 0.5) * 0.006;

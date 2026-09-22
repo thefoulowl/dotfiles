@@ -9,6 +9,7 @@
 # mpv is only a host here: it decodes a null source and the shader paints
 # over it. hyprpaper stays underneath as the still fallback.
 SHADER=~/.config/hypr/shaders/smoke.glsl
+SOCK=${XDG_RUNTIME_DIR:-/tmp}/mpvpaper.sock
 MON=${LIVEPAPER_MONITOR:-eDP-1}
 FPS=${LIVEPAPER_FPS:-20}
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/livepaper
@@ -31,11 +32,11 @@ start() {
     local s; s=$(size); s=${s:-1920x1200}
     # -p pauses while a window covers the desktop, which is most of the time
     setsid mpvpaper -p -l background \
-        -o "--no-audio --loop-file=inf --vo=gpu --profile=low-latency --glsl-shader=$SHADER" \
-        "$MON" "av://lavfi:nullsrc=s=${s}:r=${FPS}" >/dev/null 2>&1 &
+        -o "--no-audio --loop-file=inf --vo=gpu --profile=low-latency --glsl-shader=$SHADER --input-ipc-server=$SOCK" \
+        "$MON" "av://lavfi:color=c=black:s=${s}:r=${FPS}" >/dev/null 2>&1 &
     mkdir -p "$(dirname "$STATE")"; touch "$STATE"
 }
-stop() { pkill -x mpvpaper; rm -f "$STATE"; }
+stop() { pkill -x mpvpaper; rm -f "$STATE" "$SOCK"; }
 
 case "${1:-toggle}" in
     on)     start ;;

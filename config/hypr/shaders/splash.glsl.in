@@ -1,0 +1,49 @@
+//!HOOK MAIN
+//!BIND HOOKED
+//!DESC smoke splash — a puff where you touched
+
+/* Template. bin/smoke-splash bakes AT/F0 in and hands the result to mpv as a
+ * second shader pass, because mpvpaper's renderer can't take runtime shader
+ * parameters. Stale splashes cost one compare and return.
+ */
+const vec2  AT  = vec2(@X@, @Y@);   // 0..1 across the output
+const float F0  = @F@;              // frame number when it was struck
+const float FPS = 20.0;
+const float AR  = @AR@;
+const vec3  SMOKE = vec3(0.395, 0.415, 0.460);
+const vec3  AMBER = vec3(0.878, 0.627, 0.188);
+
+float h21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+float vn(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x),
+               mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+}
+
+vec4 hook() {
+    vec4 c = HOOKED_texOff(0.0);
+    float age = (float(frame) - F0) / FPS;
+    if (age < 0.0 || age > 2.6) return c;
+
+    vec2 uv = HOOKED_pos;
+    vec2 d  = vec2((uv.x - AT.x) * AR, uv.y - AT.y);
+    float r = length(d);
+
+    /* the ring races outward and slows, the core fades fast */
+    float grow = 0.010 + (1.0 - exp(-age * 2.0)) * 0.24;
+    float ring = exp(-pow(abs(r - grow) / (0.030 + age * 0.055), 2.0));
+    float core = exp(-r / (0.045 + age * 0.05)) * exp(-age * 3.0);
+
+    /* break it up so it puffs instead of drawing a clean circle */
+    float brk = 0.5 + 0.8 * vn(vec2(atan(d.y, d.x) * 2.2, r * 9.0) + F0 * 0.017);
+    float sp  = (ring * brk + core) * exp(-age * 1.4);
+
+    c.rgb = mix(c.rgb, SMOKE, clamp(sp * 0.55, 0.0, 1.0));
+    c.rgb += AMBER * clamp(sp, 0.0, 1.0) * 0.045;
+    return c;
+}

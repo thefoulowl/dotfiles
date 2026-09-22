@@ -4,19 +4,32 @@
 dir=~/Pictures/shots; mkdir -p "$dir"
 f="$dir/$(date +%Y%m%d-%H%M%S).png"
 case "$1" in
-  full)   grim - ;;
-  area)   g=$(slurp -b 0b0c0e80 -c e0a030ff -w 1) || exit 0; grim -g "$g" - ;;
-  window) g=$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"'); grim -g "$g" - ;;
-  *) echo "usage: screenshot full|area|window [raw]" >&2; exit 1 ;;
-esac > "$f.tmp" || exit 1
+  full)
+    grim "$f.tmp" || exit 1
+    ;;
+  area)
+    g=$(slurp -b 0b0c0e80 -c e0a030ff -w 1) || exit 0
+    [ -n "$g" ] || exit 0
+    grim -g "$g" "$f.tmp" || exit 1
+    ;;
+  window)
+    g=$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
+    [ -n "$g" ] && [ "$g" != "null,null nullxnull" ] || exit 1
+    grim -g "$g" "$f.tmp" || exit 1
+    ;;
+  *)
+    echo "usage: screenshot full|area|window [raw]" >&2; exit 1
+    ;;
+esac
+
+[ -s "$f.tmp" ] || { rm -f "$f.tmp"; exit 0; }
 
 if [ "$2" = raw ] || ! command -v satty >/dev/null; then
     mv "$f.tmp" "$f"; wl-copy < "$f"
     notify-send -a shot -i "$f" "screenshot" "$(basename "$f")  → clipboard"
 else
     satty --filename "$f.tmp" --output-filename "$f" --copy-command wl-copy \
-          --early-exit --init-tool brush --disable-notifications \
-          --default-hide-toolbars false 2>/dev/null
+          --early-exit --init-tool brush --disable-notifications
     rm -f "$f.tmp"
     [ -f "$f" ] && notify-send -a shot -i "$f" "screenshot" "$(basename "$f")  → clipboard"
 fi
