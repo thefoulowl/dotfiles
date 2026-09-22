@@ -1,3 +1,6 @@
 # unplug -> power-saver, plug in -> balanced
 SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="0", RUN+="/usr/bin/busctl set-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile s power-saver"
 SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="1", RUN+="/usr/bin/busctl set-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile s balanced"
+
+# live wallpaper follows the power source too (see bin/livepaper)
+SUBSYSTEM=="power_supply", ATTR{type}=="Mains", RUN+="/bin/su thefoulowl -c 'XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-1 /home/thefoulowl/.local/bin/livepaper auto'"

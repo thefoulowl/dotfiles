@@ -10,4 +10,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/nightlight restore")
     -- keep hypridle out of the way while something is playing
     hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/idle-guard")
+    -- live smoke over the wallpaper, but only on AC
+    hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/livepaper auto")
 end)

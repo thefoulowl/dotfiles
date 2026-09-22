@@ -24,7 +24,7 @@ sudo pacman -S --needed --noconfirm \
     qt5-wayland qt6-wayland qt6ct \
     ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji \
     python python-pillow yazi btop fastfetch power-profiles-daemon \
-    imv mpv satty hyprpicker
+    imv mpv satty hyprpicker meson ninja
 
 echo "==> ~/.config"
 # drop symlinks into this repo that no longer resolve (leftovers of old setups)
@@ -46,6 +46,15 @@ backup ~/.inputrc; ln -sfn "$REPO/inputrc" ~/.inputrc
 
 echo "==> wallpaper"
 [ -f "$REPO/wallpaper/wall.png" ] || python3 "$REPO/wallpaper/generate.py"
+
+echo "==> live wallpaper (mpvpaper, AUR — built here, no helper needed)"
+if ! command -v mpvpaper >/dev/null; then
+    tmp=$(mktemp -d)
+    git clone -q https://aur.archlinux.org/mpvpaper.git "$tmp/mpvpaper" &&
+    (cd "$tmp/mpvpaper" && makepkg -si --noconfirm) || echo "    skipped — build it later with bin/livepaper's note"
+    rm -rf "$tmp"
+fi
+[ -f "$REPO/wallpaper/smoke.mp4" ] || python3 "$REPO/wallpaper/smoke.py"
 
 echo "==> power profiles (auto switch on AC/battery)"
 sudo install -Dm644 "$REPO/etc/udev/rules.d/90-power-profile.rules" /etc/udev/rules.d/90-power-profile.rules

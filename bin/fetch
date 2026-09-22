@@ -1,0 +1,40 @@
+#!/bin/bash
+# Animated wrapper around fastfetch.
+#   fetch            reveal the panel line by line with an amber sweep
+#   fetch --plain    no animation (what .bashrc uses over ssh / in scripts)
+#   fetch --live     redraw every second until a key is pressed
+# The animation is pure cursor work on fastfetch's own output, so the panel
+# can never drift from ~/.config/fastfetch.
+AMBER=$'\e[38;5;179m'; DIM=$'\e[38;5;242m'; OFF=$'\e[0m'
+hide() { printf '\e[?25l'; }
+show() { printf '\e[?25h'; }
+
+render() { fastfetch --pipe false 2>/dev/null; }
+
+reveal() {
+    local delay=${1:-0.014}
+    mapfile -t lines < <(render)
+    hide; trap 'show' EXIT INT TERM
+    for l in "${lines[@]}"; do
+        printf '%s\n' "$l"
+        sleep "$delay"
+    done
+    show; trap - EXIT INT TERM
+}
+
+live() {
+    hide; trap 'show; printf "\e[?1049l"' EXIT INT TERM
+    printf '\e[?1049h'                      # alternate screen, so the shell is untouched
+    while :; do
+        printf '\e[H\e[2J'
+        render
+        printf '\n  %spress any key to exit%s' "$DIM" "$OFF"
+        read -rsn1 -t 1 && break
+    done
+}
+
+case "${1:-}" in
+    --plain) render ;;
+    --live)  live ;;
+    *)       [ -t 1 ] && reveal "${2:-0.012}" || render ;;
+esac

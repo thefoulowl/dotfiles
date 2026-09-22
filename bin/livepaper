@@ -1,0 +1,33 @@
+#!/bin/bash
+# Live wallpaper: mpvpaper floats wallpaper/smoke.mp4 over the static grid.
+#   livepaper on|off|toggle|status
+#   livepaper auto     on when plugged in, off on battery (autostart uses this)
+# hyprpaper keeps running underneath, so the desktop still has a wallpaper if
+# this stops — and stopping it is free.
+VIDEO=~/.config/wallpaper/smoke.mp4
+MON=${LIVEPAPER_MONITOR:-eDP-1}
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/livepaper
+
+running() { pgrep -x mpvpaper >/dev/null; }
+on_ac()   { [ "$(cat /sys/class/power_supply/AC*/online 2>/dev/null | head -1)" = 1 ]; }
+
+start() {
+    command -v mpvpaper >/dev/null || { notify-send -a wall -u critical "mpvpaper not installed" "see README"; exit 1; }
+    [ -f "$VIDEO" ] || { notify-send -a wall -u critical "no smoke.mp4" "run wallpaper/smoke.py"; exit 1; }
+    running && return 0
+    # -p pauses playback while a window covers the desktop, which is most of
+    # the time — that's what keeps this from costing battery for nothing
+    setsid mpvpaper -p -l background -o "--loop-file=inf --no-audio --panscan=1.0 --hwdec=auto-safe --vo=gpu" \
+        "$MON" "$VIDEO" >/dev/null 2>&1 &
+    mkdir -p "$(dirname "$STATE")"; touch "$STATE"
+}
+stop() { pkill -x mpvpaper; rm -f "$STATE"; }
+
+case "${1:-toggle}" in
+    on)     start ;;
+    off)    stop ;;
+    toggle) running && stop || start ;;
+    status) running && echo on || echo off ;;
+    auto)   if on_ac && [ ! -e "${STATE}.disabled" ]; then start; else stop; fi ;;
+    *) echo "usage: livepaper on|off|toggle|status|auto" >&2; exit 1 ;;
+esac

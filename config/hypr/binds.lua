@@ -17,6 +17,7 @@ hl.bind(mod .. " + I",              menu(bin .. "wifi"), { description = "wifi" 
 hl.bind(mod .. " + SHIFT + I",      menu(bin .. "bluetooth"), { description = "bluetooth" })
 hl.bind(mod .. " + X",              run("hyprlock"), { description = "lock screen" })
 hl.bind(mod .. " + N",              run(bin .. "nightlight"), { description = "night light" })
+hl.bind(mod .. " + ALT + W",        run(bin .. "livepaper toggle"), { description = "live wallpaper" })
 hl.bind(mod .. " + SHIFT + N",      run(bin .. "dnd"), { description = "do not disturb" })
 hl.bind(mod .. " + SHIFT + V",      menu(bin .. "dnd history"), { description = "notification history" })
 hl.bind(mod .. " + F1",             run(bin .. "powerprofile next"), { description = "cycle power profile" })
