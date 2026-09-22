@@ -9,10 +9,10 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 
 | Piece | Notes |
 |---|---|
-| **hyprland** | dwindle, 4/8 gaps, 1px amber border, 0 rounding, light blur, snappy 0.3s curves, 3-finger workspace swipe |
+| **hyprland** | dwindle, no gaps, 1px amber border, 0 rounding, light blur, snappy 0.3s curves, 3-finger workspace swipe |
 | **waybar** | plated 30px strip: Arch button → power menu, workspaces, window, clock+date, mpris, cpu/mem/temp cluster, power profile, DND, wifi, bluetooth, volume, backlight, battery, tray — every plate clickable and scrollable |
 | **rofi** | launcher, run, window switcher, clipboard, wifi, bluetooth, power, wallpaper, notification history — one flat dark theme (rofi's built-in theme is unloaded), amber left-rule on selection |
-| **foot** | terminal, 92% alpha, beam cursor, amber selection |
+| **foot** | terminal at 78% alpha, so the live smoke drifts behind your text; beam cursor, amber selection |
 | **mako** | notifications, top-right, 1px edge, amber progress |
 | **swayosd** | volume / brightness / caps-lock overlay |
 | **hyprlock** | blurred screenshot, big clock + date + battery top-left, amber input bottom-left |

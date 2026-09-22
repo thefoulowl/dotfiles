@@ -10,7 +10,7 @@
 # over it. hyprpaper stays underneath as the still fallback.
 SHADER=~/.config/hypr/shaders/smoke.glsl
 MON=${LIVEPAPER_MONITOR:-eDP-1}
-FPS=${LIVEPAPER_FPS:-30}
+FPS=${LIVEPAPER_FPS:-20}
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/livepaper
 
 running() { pgrep -x mpvpaper >/dev/null; }

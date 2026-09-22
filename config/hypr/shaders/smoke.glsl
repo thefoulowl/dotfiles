@@ -16,7 +16,7 @@ const vec3  GRID2  = vec3(0.118, 0.129, 0.149);
 const vec3  DIM    = vec3(0.227, 0.243, 0.275);
 const vec3  SMOKE  = vec3(0.395, 0.415, 0.460);
 const vec3  AMBER  = vec3(0.878, 0.627, 0.188);   // #e0a030
-const float FPS    = 30.0;
+const float FPS    = 20.0;   // matches livepaper's default rate
 
 float hash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -32,30 +32,30 @@ float vnoise(vec2 p) {
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
-float fbm(vec2 p) {
-    float v = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) {
-        v += a * vnoise(p);
-        p = p * 2.02 + vec2(17.3, 9.1);
-        a *= 0.5;
-    }
-    return v;
+/* Octave counts are deliberately small and explicit. Smoke this soft gets
+ * nothing from the 5th octave except GPU time — the visible shape comes from
+ * the warping, not the detail. */
+float fbm2(vec2 p) {
+    float v = 0.5 * vnoise(p);
+    return v + 0.25 * vnoise(p * 2.02 + vec2(17.3, 9.1));
 }
 
-/* turbulence: |n-0.5| folded, which is what gives smoke its creases */
-float turb(vec2 p) {
-    float v = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) {
-        v += a * abs(vnoise(p) * 2.0 - 1.0);
-        p = p * 2.03 + vec2(5.7, 23.9);
-        a *= 0.5;
-    }
-    return v;
+float fbm3(vec2 p) {
+    float v = 0.5 * vnoise(p);
+    p = p * 2.02 + vec2(17.3, 9.1);  v += 0.25 * vnoise(p);
+    p = p * 2.02 + vec2(9.7, 31.4);  return v + 0.125 * vnoise(p);
+}
+
+float fbm4(vec2 p) {
+    float v = 0.5 * vnoise(p);
+    p = p * 2.02 + vec2(17.3, 9.1);  v += 0.25  * vnoise(p);
+    p = p * 2.02 + vec2(9.7, 31.4);  v += 0.125 * vnoise(p);
+    p = p * 2.02 + vec2(23.1, 5.5);  return v + 0.0625 * vnoise(p);
 }
 
 /* a slowly rotating flow field: smoke drifts, curls, and changes its mind */
 vec2 flow(vec2 p, float t) {
-    float a = fbm(p * 0.6 + vec2(t * 0.05, t * 0.03)) * 6.2831;
+    float a = fbm2(p * 0.6 + vec2(t * 0.05, t * 0.03)) * 6.2831;
     vec2 curl = vec2(cos(a), sin(a));
     vec2 wind = vec2(0.055 * sin(t * 0.07) + 0.035, -0.045 - 0.02 * cos(t * 0.05));
     return curl * 0.22 + wind;
@@ -88,14 +88,15 @@ vec4 hook() {
     /* ── smoke: fbm advected through the flow, twice warped ──────── */
     vec2 q  = p * 2.6;
     vec2 f1 = flow(q, t);
-    float w1 = fbm(q + f1 * t * 0.9);
-    vec2 f2 = flow(q * 1.7 + w1, t * 0.8);
-    float w2 = fbm(q * 1.05 + f2 * t * 0.7 + w1 * 1.3);
-    float d  = fbm(q * 0.62 + w2 * 0.9 + f1 * t * 0.45);
-    d = mix(d, turb(q * 0.40 + w2), 0.10);   // only a whisper of crease:
-                                             // more than this reads as marble
+    /* the second warp reuses the first, rotated — a second flow() lookup cost
+       as much as the rest of the shader and looked no different */
+    vec2 f2 = vec2(-f1.y, f1.x) * 1.3;
+    float w1 = fbm3(q + f1 * t * 0.9);
+    float w2 = fbm3(q * 1.05 + f2 * t * 0.7 + w1 * 1.3);
+    float d  = fbm4(q * 0.62 + w2 * 0.9 + f1 * t * 0.45);
+
     /* smoothstep, not pow: hard curves are what made it look like stone */
-    d = smoothstep(0.30, 0.74, d);
+    d = smoothstep(0.28, 0.72, d);
 
     /* where smoke lives: a broad drifting body, thinner high and at the edges */
     /* a soft blob that wanders: smoke gathers somewhere and moves on */
@@ -103,7 +104,7 @@ vec4 hook() {
                   0.74 + 0.10 * cos(t * 0.031));
     float body = 1.0 - smoothstep(0.05, 0.58, length((uv - c) * vec2(ar * 0.58, 1.0)));
     body = max(body, (1.0 - smoothstep(0.62, 1.0, uv.y)) * 0.30);   // haze along the floor
-    body *= 0.75 + 0.25 * fbm(q * 0.35 + t * 0.02);                 // ragged, not a disc
+    body *= 0.75 + 0.25 * fbm2(q * 0.35 + t * 0.02);                 // ragged, not a disc
     float edge = smoothstep(0.0, 0.14, uv.x) * smoothstep(1.0, 0.86, uv.x) *
                  smoothstep(0.0, 0.08, uv.y) * smoothstep(1.0, 0.92, uv.y);
     float dens = d * body * edge * 0.68;
