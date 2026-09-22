@@ -1,0 +1,49 @@
+#!/bin/bash
+# Bluetooth menu in rofi: power, known devices with connect/disconnect, and
+# the goforit EQ profiles for the two audio devices.
+# usage: bluetooth        menu
+#        bluetooth status one-line state (for the bar tooltip)
+conn_of() { bluetoothctl info "$1" 2>/dev/null | grep -q "Connected: yes" && echo on || echo off; }
+
+if [ "$1" = status ]; then
+    bluetoothctl devices Connected 2>/dev/null | sed 's/^Device [0-9A-F:]* //' | paste -sd', '
+    exit
+fi
+
+powered=$(bluetoothctl show 2>/dev/null | awk '/Powered:/{print $2}')
+{
+    [ "$powered" = yes ] && echo "power off" || echo "power on"
+    if [ "$powered" = yes ]; then
+        while read -r _ mac name; do
+            printf '%s  [%s]  %s\n' "$name" "$(conn_of "$mac")" "$mac"
+        done < <(bluetoothctl devices 2>/dev/null)
+        echo "buds: music EQ"
+        echo "buds: movie EQ"
+        echo "buds: flat"
+        echo "zeb: music EQ"
+        echo "zeb: movie EQ"
+        echo "zeb: flat"
+        echo "scan for new devices"
+    fi
+} | rofi -dmenu -i -p bt -l 12 | {
+    read -r choice
+    case "$choice" in
+        "power on")  bluetoothctl power on  >/dev/null; notify-send -a osd -u low "bluetooth on" ;;
+        "power off") bluetoothctl power off >/dev/null; notify-send -a osd -u low "bluetooth off" ;;
+        "buds:"*|"zeb:"*)
+            dev=${choice%%:*}; prof=$(echo "$choice" | awk '{print $2}')
+            goforit "$dev" "$prof" ;;
+        "scan for new devices")
+            notify-send -a osd -u low "bluetooth" "scanning 15s…"
+            bluetoothctl --timeout 15 scan on >/dev/null
+            exec "$0" ;;
+        *"["*)
+            mac=${choice##* }
+            if [ "$(conn_of "$mac")" = on ]; then
+                bluetoothctl disconnect "$mac" >/dev/null && notify-send -a osd -u low "disconnected"
+            else
+                notify-send -a osd -u low "connecting…"
+                bluetoothctl connect "$mac" >/dev/null && notify-send -a osd -u low "connected" || notify-send -a osd -u critical "connect failed"
+            fi ;;
+    esac
+}

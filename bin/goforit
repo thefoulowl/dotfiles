@@ -24,7 +24,7 @@ EQDIR="$HOME/.config/pipewire/eq"
 RUN="${XDG_RUNTIME_DIR:-/tmp}/goforit"
 
 connected() { bluetoothctl info "$MAC" 2>/dev/null | grep -q "Connected: yes"; }
-notify() { command -v dunstify >/dev/null && dunstify -a osd -u low -r 9993 "$1" "$2"; echo "$1 $2"; }
+notify() { command -v notify-send >/dev/null && notify-send -a osd -u low -h string:x-canonical-private-synchronous:goforit "$1" "$2"; echo "$1 $2"; }
 
 do_on() {
   bluetoothctl power on >/dev/null

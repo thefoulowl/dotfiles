@@ -14,6 +14,7 @@ hl.bind(mod .. " + V",              menu("cliphist list | rofi -dmenu -p clip | 
 hl.bind(mod .. " + Escape",         menu(bin .. "powermenu"))
 hl.bind(mod .. " + W",              menu(bin .. "wallpaper"))
 hl.bind(mod .. " + I",              menu(bin .. "wifi"))
+hl.bind(mod .. " + SHIFT + I",      menu(bin .. "bluetooth"))
 hl.bind(mod .. " + X",              run("hyprlock"))
 hl.bind(mod .. " + N",              run(bin .. "nightlight"))
 hl.bind(mod .. " + SHIFT + N",      run(bin .. "dnd"))

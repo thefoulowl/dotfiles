@@ -17,6 +17,8 @@ configuration {
     kb-row-down: "Down,Control+j,Control+n";
 }
 
+@theme "/dev/null"
+
 * {
     bg:    #0b0c0eee;
     bg1:   #131417;
@@ -73,18 +75,36 @@ listview {
 }
 
 element {
+    background-color: transparent;
+    text-color: @fg;
     padding: 7px 14px;
     border: 0 0 0 2px;
     border-color: transparent;
 }
-element-text { text-color: inherit; }
-element normal.normal,
-element alternate.normal { text-color: @fg; }
-element selected.normal  { background-color: @bg2; border-color: @amber; text-color: @amber; }
-element normal.urgent,
-element selected.urgent  { text-color: @red; }
-element normal.active,
-element selected.active  { text-color: @amber; }
+element-text, element-icon {
+    background-color: transparent;
+    text-color: inherit;
+    vertical-align: 0.5;
+}
+element-icon { size: 20px; }
 
-message { padding: 8px 14px; border: 0 0 1px 0; border-color: @edge; }
-textbox { text-color: @dim; }
+/* every state spelled out: rofi's default theme is unloaded, so anything
+   left unset renders as nothing */
+element normal.normal,
+element alternate.normal { background-color: transparent; text-color: @fg; }
+element normal.active,
+element alternate.active { background-color: transparent; text-color: @amber; }
+element normal.urgent,
+element alternate.urgent { background-color: transparent; text-color: @red; }
+element selected.normal  { background-color: @bg2; text-color: @amber; border-color: @amber; }
+element selected.active  { background-color: @bg2; text-color: @amber; border-color: @amber; }
+element selected.urgent  { background-color: @bg2; text-color: @red;   border-color: @red; }
+
+scrollbar { handle-color: @edge; background-color: @bg1; handle-width: 2px; }
+
+message  { background-color: @bg1; padding: 8px 14px; border: 0 0 1px 0; border-color: @edge; }
+textbox  { background-color: transparent; text-color: @dim; }
+error-message { background-color: @bg; text-color: @red; padding: 10px; }
+mode-switcher { background-color: @bg1; }
+button { background-color: @bg1; text-color: @dim; padding: 6px; }
+button selected { background-color: @bg2; text-color: @amber; }

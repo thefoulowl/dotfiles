@@ -102,9 +102,10 @@
         "format-disabled": "",
         "format-connected": "<span color='#e0a030'>󰂱</span> {device_alias}",
         "format-connected-battery": "<span color='#e0a030'>󰂱</span> {device_alias} {device_battery_percentage}%",
+        "tooltip-format": "bluetooth menu",
         "tooltip-format-connected": "{device_enumerate}",
-        "on-click": "goforit",
-        "on-click-right": "blueman-manager"
+        "on-click": "~/.local/bin/bluetooth",
+        "on-click-right": "~/.local/bin/goforit"
     },
     "pulseaudio": {
         "format": "<span color='#e0a030'>{icon}</span> {volume:>2}%",
