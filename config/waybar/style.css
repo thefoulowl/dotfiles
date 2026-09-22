@@ -1,0 +1,66 @@
+/* industrial: flat graphite strip, hairline amber under the active bits */
+@define-color bg     #0b0c0e;
+@define-color bg1    #131417;
+@define-color bg2    #1c1e22;
+@define-color edge   #2a2d33;
+@define-color fg     #d6d3c9;
+@define-color dim    #7d7a72;
+@define-color amber  #e0a030;
+@define-color red    #c8452e;
+@define-color olive  #8a9a5b;
+
+* {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 12px;
+    font-weight: 500;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+}
+
+window#waybar {
+    background: alpha(@bg, 0.88);
+    color: @fg;
+    border-bottom: 1px solid @edge;
+}
+
+#workspaces button {
+    padding: 0 9px;
+    color: @dim;
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    transition: none;
+}
+#workspaces button.empty  { color: @edge; }
+#workspaces button.active { color: @amber; border-bottom: 1px solid @amber; }
+#workspaces button.urgent { color: @red; }
+#workspaces button:hover  { background: @bg2; color: @fg; box-shadow: none; text-shadow: none; }
+
+#submap { color: @amber; padding: 0 8px; }
+#window { color: @dim; padding: 0 12px; }
+window#waybar.empty #window { padding: 0; }
+
+#clock { color: @fg; font-weight: 700; padding: 0 12px; }
+
+#mpris, #cpu, #memory, #temperature, #backlight, #pulseaudio, #network, #bluetooth, #battery, #tray {
+    padding: 0 10px;
+    color: @fg;
+    border-left: 1px solid @edge;
+}
+#mpris { color: @dim; }
+#mpris.playing { color: @fg; }
+#temperature.critical { color: @red; }
+#pulseaudio.muted { color: @dim; }
+#battery.warning  { color: @amber; }
+#battery.critical:not(.charging) { color: @red; }
+#battery.charging, #battery.plugged { color: @olive; }
+#tray > .passive { -gtk-icon-effect: dim; }
+
+tooltip {
+    background: @bg;
+    color: @fg;
+    border: 1px solid @edge;
+}
+tooltip label { padding: 4px; }

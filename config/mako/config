@@ -1,0 +1,33 @@
+font=JetBrainsMono Nerd Font 10
+background-color=#0b0c0eee
+text-color=#d6d3c9
+border-color=#2a2d33
+border-size=1
+border-radius=0
+progress-color=over #e0a030
+padding=10,14
+margin=8
+width=380
+height=140
+max-visible=4
+anchor=top-right
+layer=overlay
+default-timeout=5000
+ignore-timeout=0
+group-by=app-name
+format=<span color="#e0a030">%a</span>  <b>%s</b>\n%b
+icons=0
+markup=1
+actions=1
+
+[urgency=low]
+text-color=#7d7a72
+default-timeout=3000
+
+[urgency=critical]
+border-color=#c8452e
+default-timeout=0
+
+[app-name=osd]
+default-timeout=1200
+group-by=none

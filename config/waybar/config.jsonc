@@ -1,0 +1,98 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 26,
+    "spacing": 0,
+    "margin": "0",
+
+    "modules-left":   ["hyprland/workspaces", "hyprland/submap", "hyprland/window"],
+    "modules-center": ["clock"],
+    "modules-right":  ["mpris", "cpu", "memory", "temperature", "backlight", "pulseaudio", "network", "bluetooth", "battery", "tray"],
+
+    "hyprland/workspaces": {
+        "format": "{id}",
+        "on-click": "activate",
+        "on-scroll-up": "hyprctl dispatch workspace e-1",
+        "on-scroll-down": "hyprctl dispatch workspace e+1",
+        "persistent-workspaces": { "*": [1, 2, 3, 4, 5] }
+    },
+    "hyprland/submap": { "format": "[{}]" },
+    "hyprland/window": {
+        "format": "{title}",
+        "max-length": 60,
+        "separate-outputs": true,
+        "rewrite": { "(.*) — Mozilla Firefox": "$1", "(.*) - Visual Studio Code": "$1" }
+    },
+
+    "clock": {
+        "format": "{:%H:%M}",
+        "format-alt": "{:%a %d %b  %H:%M:%S}",
+        "interval": 1,
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": { "mode": "month", "weeks-pos": "left", "format": { "today": "<span color='#e0a030'><b>{}</b></span>" } }
+    },
+
+    "mpris": {
+        "format": "{status_icon} {dynamic}",
+        "format-paused": "{status_icon} <i>{dynamic}</i>",
+        "dynamic-order": ["artist", "title"],
+        "dynamic-len": 40,
+        "status-icons": { "playing": "▶", "paused": "▮▮", "stopped": "■" },
+        "on-click": "playerctl play-pause",
+        "on-scroll-up": "playerctl next",
+        "on-scroll-down": "playerctl previous"
+    },
+
+    "cpu":    { "format": "CPU {usage:>2}%", "interval": 2, "on-click": "foot -e btop" },
+    "memory": { "format": "MEM {percentage:>2}%", "interval": 5, "tooltip-format": "{used:0.1f} / {total:0.1f} GiB", "on-click": "foot -e btop" },
+    "temperature": {
+        "format": "{temperatureC}°",
+        "critical-threshold": 85,
+        "format-critical": "<span color='#c8452e'>{temperatureC}°</span>",
+        "interval": 5
+    },
+
+    "backlight": {
+        "format": "BRI {percent:>2}%",
+        "on-scroll-up": "swayosd-client --brightness +5",
+        "on-scroll-down": "swayosd-client --brightness -5"
+    },
+    "pulseaudio": {
+        "format": "VOL {volume:>2}%",
+        "format-muted": "<span color='#7d7a72'>VOL  --</span>",
+        "format-bluetooth": "VOL {volume:>2}% ᛒ",
+        "on-click": "swayosd-client --output-volume mute-toggle",
+        "on-click-right": "pavucontrol",
+        "on-scroll-up": "swayosd-client --output-volume +5 --max-volume 100",
+        "on-scroll-down": "swayosd-client --output-volume -5",
+        "scroll-step": 5
+    },
+    "network": {
+        "format-wifi": "{essid} {signalStrength:>2}%",
+        "format-ethernet": "ETH {ipaddr}",
+        "format-disconnected": "<span color='#c8452e'>NET --</span>",
+        "tooltip-format-wifi": "{ifname}  {ipaddr}/{cidr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
+        "interval": 5,
+        "on-click": "~/.local/bin/wifi"
+    },
+    "bluetooth": {
+        "format": "BT",
+        "format-off": "",
+        "format-disabled": "",
+        "format-connected": "BT {device_alias}",
+        "format-connected-battery": "BT {device_alias} {device_battery_percentage}%",
+        "tooltip-format-connected": "{device_enumerate}",
+        "on-click": "goforit",
+        "on-click-right": "blueman-manager"
+    },
+    "battery": {
+        "states": { "warning": 25, "critical": 12 },
+        "format": "BAT {capacity:>2}%",
+        "format-charging": "BAT {capacity:>2}% +",
+        "format-plugged": "BAT {capacity:>2}% =",
+        "format-full": "BAT FULL",
+        "tooltip-format": "{timeTo}\n{power:.1f} W",
+        "interval": 30
+    },
+    "tray": { "spacing": 8, "icon-size": 14 }
+}

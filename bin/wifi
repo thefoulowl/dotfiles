@@ -1,0 +1,15 @@
+#!/bin/bash
+# wifi picker: rofi over nmcli. Known networks connect straight away,
+# new ones prompt for a passphrase.
+nmcli dev wifi rescan >/dev/null 2>&1
+list=$(nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY dev wifi list | awk -F: '$2!="" && !seen[$2]++ {
+  printf "%s %-32s %3s%%  %s\n", ($1=="*"?">":" "), $2, $3, $4 }')
+choice=$(printf '%s\n' "$list" | rofi -dmenu -p "wifi" -l 10) || exit 0
+[ -n "$choice" ] || exit 0
+ssid=$(printf '%s' "$choice" | cut -c3- | awk '{ $(NF)=""; $(NF-1)=""; sub(/[ \t]+$/,""); print }')
+if nmcli -t -f NAME con show | grep -qxF "$ssid"; then
+  nmcli con up id "$ssid" >/dev/null 2>&1 && notify-send -a wifi "connected" "$ssid" || notify-send -a wifi -u critical "failed" "$ssid"
+else
+  pass=$(rofi -dmenu -password -p "passphrase for $ssid" -l 0) || exit 0
+  nmcli dev wifi connect "$ssid" password "$pass" >/dev/null 2>&1 && notify-send -a wifi "connected" "$ssid" || notify-send -a wifi -u critical "failed" "$ssid"
+fi

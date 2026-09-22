@@ -1,12 +1,10 @@
 #!/bin/bash
-# Power menu via rofi: lock / logout / suspend / reboot / shutdown.
-# usage: powermenu
-choice=$(printf '  lock\n󰍃  logout\n󰤄  suspend\n󰜉  reboot\n󰐥  shutdown' \
-         | rofi -dmenu -i -p "" -l 5)
-case "${choice##* }" in
-  lock)     i3lock -c 101014 ;;
-  logout)   i3-msg exit ;;
+# power menu: rofi list -> action
+choice=$(printf 'lock\nsuspend\nlogout\nreboot\nshutdown' | rofi -dmenu -p "power" -l 5)
+case "$choice" in
+  lock)     hyprlock ;;
   suspend)  systemctl suspend ;;
+  logout)   hyprctl dispatch 'hl.dsp.exit()' ;;
   reboot)   systemctl reboot ;;
   shutdown) systemctl poweroff ;;
 esac

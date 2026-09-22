@@ -1,0 +1,6 @@
+[terminal]
+vt = 1
+
+[default_session]
+command = "tuigreet --time --time-format '%H:%M  %a %d %b' --remember --asterisks --cmd Hyprland --theme 'border=yellow;text=white;prompt=yellow;time=yellow;action=gray;button=yellow;container=black;input=white'"
+user = "greeter"

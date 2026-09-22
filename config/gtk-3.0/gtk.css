@@ -1,0 +1,24 @@
+/* graphite instead of Adwaita's blue-grey; amber selection */
+@define-color window_bg_color #0b0c0e;
+@define-color window_fg_color #d6d3c9;
+@define-color view_bg_color #131417;
+@define-color view_fg_color #d6d3c9;
+@define-color headerbar_bg_color #0b0c0e;
+@define-color headerbar_fg_color #d6d3c9;
+@define-color sidebar_bg_color #0b0c0e;
+@define-color card_bg_color #131417;
+@define-color popover_bg_color #131417;
+@define-color dialog_bg_color #131417;
+@define-color accent_bg_color #e0a030;
+@define-color accent_fg_color #0b0c0e;
+@define-color accent_color #e0a030;
+@define-color borders #2a2d33;
+
+window, .background, headerbar, .sidebar, .view, notebook, menu, popover, .toolbar,
+textview, textview text, treeview.view {
+    background-color: #0b0c0e;
+    background-image: none;
+    border-radius: 0;
+}
+headerbar, .titlebar { border-bottom: 1px solid #2a2d33; box-shadow: none; }
+*:selected { background-color: #e0a030; color: #0b0c0e; }

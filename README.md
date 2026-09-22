@@ -1,95 +1,67 @@
 # dotfiles
 
-Minimal dark i3 setup for Arch Linux (X11). Keyboard-first, one maximized
-window at a time, Windows-style Alt+Tab.
+Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
+1px edges, tight gaps, mono everything. No rounded bubbles.
 
-![palette](https://img.shields.io/badge/bg-%23101014-101014) ![accent](https://img.shields.io/badge/accent-%237aa2f7-7aa2f7)
+![bg](https://img.shields.io/badge/bg-%230b0c0e-0b0c0e) ![fg](https://img.shields.io/badge/fg-%23d6d3c9-d6d3c9) ![amber](https://img.shields.io/badge/accent-%23e0a030-e0a030)
 
-## What's in it
+## Stack
 
 | Piece | Notes |
 |---|---|
-| **i3** | gaps, thin accent borders, every new app window opens maximized |
-| **alacritty** | JetBrains Mono Nerd Font, 92% opacity, matching palette |
-| **picom** | subtle shadows + fade, rounded corners, no blur |
-| **i3status** | wifi / battery / memory / clock with Nerd Font glyphs |
-| **dmenu + rofi** | dmenu for launching, rofi for the window picker |
-| **dunst** | notifications, plus a systemd timer that warns at 15% battery |
-| **rofi menus** | power menu, wallpaper picker, per-window opacity, clipboard history (clipmenu) |
-| **nightlight** | redshift warm-tint toggle, remembered across restarts |
-| **ly** | TUI login manager, themed to match, remembers your user |
-| **i3lock** | PAM config that skips `pam_faillock`, so a typo can't lock you out for 10 min |
-| **focus_history.py** | small daemon giving Alt+Tab real MRU cycling and minimize/restore |
-| **touchpad** | libinput tap-to-click |
+| **hyprland** | dwindle, 4/8 gaps, 1px amber border, 0 rounding, light blur, snappy 0.3s curves, 3-finger workspace swipe |
+| **waybar** | flat 26px strip, uppercase text readouts (CPU/MEM/BRI/VOL/BAT), mpris, hairline amber under the active workspace |
+| **rofi** | launcher, run, window switcher, clipboard, wifi, power, wallpaper — all one flat theme, amber left-rule on selection |
+| **foot** | terminal, 92% alpha, beam cursor, amber selection |
+| **mako** | notifications, top-right, 1px edge, amber progress |
+| **swayosd** | volume / brightness / caps-lock overlay |
+| **hyprlock** | blurred screenshot, big clock + date + battery top-left, amber input bottom-left |
+| **hypridle** | dim at 5 min, lock at 10, screen off at 15, lock before sleep |
+| **hyprpaper** | generated wallpaper (`wallpaper/generate.py`): engineering grid, horizon, amber corner brackets — no binary assets |
+| **hyprsunset** | night light toggle, remembered across logins |
+| **greetd + tuigreet** | TUI login, remembers your user, launches Hyprland |
+| **GTK 3/4** | Adwaita-dark recoloured graphite/amber, no CSD buttons |
+| **pipewire / wireplumber** | Bluetooth speaker EQ profiles + `goforit` (hardware-specific, predates this rice) |
 
-## Keys (`$mod` = Super)
+## Keys (`Super` = mod)
 
 | Key | Action |
 |---|---|
-| `$mod+Return` | new terminal (maximized) |
-| `$mod+d` | app launcher |
-| `Alt+Tab` / `Alt+Shift+Tab` | cycle windows, most-recent first — hold Alt, tap Tab, release to land |
-| `$mod+Shift+Tab` | rofi window picker (type to filter) |
-| `$mod+minus` | minimize focused window |
-| `$mod+Shift+underscore` | restore last minimized window |
-| `$mod+m` | minimize everything on the workspace |
-| `$mod+f` | toggle fullscreen (see the tiling layout underneath) |
-| `$mod+Shift+f` | split screen: un-maximize every window on the workspace |
-| `$mod+Shift+Return` | new terminal tiled *next to* the current window |
-| `$mod+h` / `$mod+v` | next window splits horizontally / vertically |
-| `$mod+Shift+space` | toggle floating |
-| `$mod+1..0` / `$mod+Tab` | workspaces / bounce to previous |
-| `$mod+Shift+x` | lock screen |
-| `` $mod+` `` | power menu (lock / logout / suspend / reboot / shutdown) |
-| `$mod+Shift+w` | wallpaper picker (`~/Pictures/wallpapers`) |
-| `$mod+o` | opacity of the focused window |
-| `$mod+n` | night light toggle |
-| `$mod+c` | clipboard history |
-| `$mod+b` | show / hide the bar |
-| `$mod+p` / `$mod+Shift+p` | screenshot / region screenshot → `~/Pictures` |
-| `$mod+Shift+q` | close window |
-| `$mod+Shift+c` / `$mod+Shift+r` | reload / restart i3 |
+| `Super+Return` | terminal |
+| `Super+D` / `Super+Shift+Return` | app launcher / run command |
+| `Super+E` | file manager (yazi) |
+| `` Super+` `` / `` Super+Shift+` `` | toggle scratchpad terminal / spawn one |
+| `Super+Q` | close |
+| `Super+F` / `Super+M` | fullscreen / maximize |
+| `Super+Space` / `Super+Shift+Space` | float / pin |
+| `Super+H J K L` (+`Shift` / +`Ctrl`) | focus / move / resize |
+| `Alt+Tab` | cycle windows |
+| `Super+1..0` (+`Shift`) | workspace / move window there |
+| `Super+Tab` / `Super+[ ]` | previous workspace / prev-next |
+| `Super+S` / `Super+T` / `Super+C` | toggle split / pseudotile / centre |
+| `Print` / `Super+P` / `Super+Shift+P` | screenshot full / area / window → `~/Pictures/shots` + clipboard |
+| `Super+V` | clipboard history |
+| `Super+I` | wifi picker |
+| `Super+W` | wallpaper picker (`~/Pictures/wallpapers`) |
+| `Super+N` | night light |
+| `Super+X` | lock |
+| `Super+Escape` | power menu |
+| `Super+Shift+B` | toggle bar |
+| `Super+Shift+R` | reload config |
 
 ## Install
 
-Clone and symlink (keeps the repo as the live config, so edits are tracked):
-
 ```sh
 git clone https://github.com/thefoulowl/dotfiles ~/dotfiles
-~/dotfiles/install.sh
+~/dotfiles/install.sh    # asks for sudo: packages + greetd
 ```
 
-Or the single-file version, no clone — same result, files are copied not linked:
+`~/.config/*` are symlinks into the repo, so editing live configs edits the
+repo. Reboot when it finishes; greetd replaces whatever login manager was
+enabled.
 
-```sh
-curl -fsSLO https://raw.githubusercontent.com/thefoulowl/dotfiles/main/arch-i3-rice.sh
-chmod +x arch-i3-rice.sh && ./arch-i3-rice.sh
-```
+## Palette
 
-Both back up anything they'd overwrite as `*.bak-<timestamp>`. Reboot afterwards
-for the login manager and touchpad settings to take effect.
-
-To retheme, edit the five colours at the top of `arch-i3-rice.sh` before running
-it. It's generated from the repo by `./build-rice.sh` — never edit it by hand.
-
-## Layout
-
-```
-config/          -> symlinked into ~/.config by install.sh
-  i3/            config + scripts/ (focus_history.py, battery_warn.sh)
-  systemd/user/  focus-history daemon, battery-warn timer
-etc/             -> copied to / with sudo
-  pam.d/i3lock, X11/xorg.conf.d/30-touchpad.conf, ly/config.ini
-install.sh       clone-and-link installer
-build-rice.sh    generates arch-i3-rice.sh from the above
-```
-
-## Two things worth knowing
-
-- `focus_follows_mouse no` is deliberate: with it on (i3's default), the cursor
-  merely passing over a window counts as focusing it, which scrambles the
-  Alt+Tab history.
-- i3 refuses to focus a *new* window while the current one is fullscreen (so
-  a video isn't interrupted). Since everything here is fullscreen, the config
-  works around it: `$mod+Return` drops fullscreen first, and the `for_window`
-  rule explicitly focuses new windows.
+`config/hypr/colors.conf` is the reference; the same hex values are
+repeated in waybar, rofi, foot, mako, swayosd and GTK — `grep -r e0a030`
+finds every accent use if you want to retheme.

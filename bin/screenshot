@@ -1,0 +1,14 @@
+#!/bin/bash
+# screenshot -> ~/Pictures/shots + clipboard, with a notification.
+# usage: screenshot full|area|window
+dir=~/Pictures/shots; mkdir -p "$dir"
+f="$dir/$(date +%Y%m%d-%H%M%S).png"
+case "$1" in
+  full)   grim "$f" ;;
+  area)   g=$(slurp -b 0b0c0e80 -c e0a030ff -w 1) || exit 0; grim -g "$g" "$f" ;;
+  window) g=$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"'); grim -g "$g" "$f" ;;
+  *) echo "usage: screenshot full|area|window" >&2; exit 1 ;;
+esac
+[ -f "$f" ] || exit 1
+wl-copy < "$f"
+notify-send -a shot -i "$f" "screenshot" "$(basename "$f")  → clipboard"

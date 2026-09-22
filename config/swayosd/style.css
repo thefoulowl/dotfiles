@@ -1,0 +1,11 @@
+window#osd {
+    background: #0b0c0eee;
+    border: 1px solid #2a2d33;
+    border-radius: 0;
+    padding: 10px 16px;
+}
+#container { margin: 0; }
+image, label { color: #d6d3c9; font-family: "JetBrainsMono Nerd Font"; }
+progressbar { border-radius: 0; min-height: 4px; }
+progressbar trough { background: #1c1e22; border-radius: 0; }
+progressbar progress { background: #e0a030; border-radius: 0; }

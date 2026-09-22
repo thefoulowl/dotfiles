@@ -1,19 +1,18 @@
 #!/bin/bash
-# Wallpaper picker. Drop images in ~/Pictures/wallpapers; the generated
-# wall.png is always offered too. The choice is remembered across restarts.
-# usage: wallpaper           pick one with rofi
-#        wallpaper restore   re-apply the last choice (i3 runs this on start)
+# wallpaper picker over ~/Pictures/wallpapers (+ the generated one); the
+# choice is written back to hyprpaper.conf so it survives logins.
+# usage: wallpaper           pick with rofi
+#        wallpaper <file>    set directly
 DIR=~/Pictures/wallpapers
 DEFAULT=~/.config/wallpaper/wall.png
-STATE=${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper
-case "$1" in
-  restore)
-    f=$(cat "$STATE" 2>/dev/null); [ -f "$f" ] || f=$DEFAULT
-    feh --no-fehbg --bg-fill "$f" ;;
-  *)
-    mkdir -p "$DIR" "$(dirname "$STATE")"
-    choice=$( { echo "generated (wall.png)"; ls "$DIR"; } | rofi -dmenu -i -p "wallpaper")
-    [ -n "$choice" ] || exit 0
-    [[ $choice == generated* ]] && f=$DEFAULT || f=$DIR/$choice
-    feh --no-fehbg --bg-fill "$f" && echo "$f" > "$STATE" ;;
-esac
+CONF=~/.config/hypr/hyprpaper.conf
+set_wall() {
+  hyprctl hyprpaper wallpaper ", $1, cover" >/dev/null
+  sed -i "s|^\(\s*path = \).*|\1$1|" "$CONF"
+}
+if [ -n "$1" ]; then set_wall "$(realpath "$1")"; exit; fi
+mkdir -p "$DIR"
+choice=$( { echo "generated"; ls "$DIR"; } | rofi -dmenu -p "wall" -l 10)
+[ -n "$choice" ] || exit 0
+[ "$choice" = generated ] && f=$DEFAULT || f=$DIR/$choice
+set_wall "$f"

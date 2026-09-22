@@ -1,54 +1,90 @@
 configuration {
-    modi: "window";
-    // dmenu-mode menus (powermenu, wallpaper, opacity, clipmenu) reuse this theme
+    modes: "drun,run,window";
     font: "JetBrainsMono Nerd Font 11";
     show-icons: false;
+    drun-display-format: "{name}";
+    window-format: "{c:16}  {t:50}";
+    display-drun: "run";
+    display-run: "cmd";
+    display-window: "win";
+    matching: "fuzzy";
+    sort: true;
+    sorting-method: "fzf";
+    terminal: "foot";
+    kb-remove-to-eol: "";
+    kb-accept-entry: "Return,KP_Enter";
+    kb-row-up: "Up,Control+k,Control+p";
+    kb-row-down: "Down,Control+j,Control+n";
 }
 
 * {
-    bg:      #101014;
-    bg-alt:  #17171c;
-    fg:      #d8d8dc;
-    accent:  #7aa2f7;
-    muted:   #44475a;
+    bg:    #0b0c0eee;
+    bg1:   #131417;
+    bg2:   #1c1e22;
+    edge:  #2a2d33;
+    fg:    #d6d3c9;
+    dim:   #7d7a72;
+    amber: #e0a030;
+    red:   #c8452e;
 
-    background-color: @bg;
-    text-color:        @fg;
-    border-color:      @accent;
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0;
+    padding: 0;
+    spacing: 0;
 }
 
 window {
-    width: 40%;
-    border: 2px;
-    border-radius: 6px;
-    padding: 12px;
+    location: center;
+    width: 560px;
     background-color: @bg;
+    border: 1px;
+    border-color: @edge;
+    border-radius: 0;
 }
 
 mainbox {
     children: [ inputbar, listview ];
-    spacing: 10px;
 }
 
 inputbar {
-    background-color: @bg-alt;
-    text-color: @fg;
-    padding: 8px 10px;
-    border-radius: 4px;
+    background-color: @bg1;
+    border: 0 0 1px 0;
+    border-color: @edge;
+    padding: 10px 14px;
+    spacing: 12px;
+    children: [ prompt, entry ];
+}
+prompt {
+    text-color: @amber;
+    text-transform: uppercase;
+}
+entry {
+    placeholder: "";
+    placeholder-color: @dim;
+    cursor: text;
 }
 
 listview {
-    lines: 8;
+    lines: 9;
+    fixed-height: true;
     scrollbar: false;
-    spacing: 4px;
+    padding: 6px 0;
 }
 
 element {
-    padding: 6px 10px;
-    border-radius: 4px;
+    padding: 7px 14px;
+    border: 0 0 0 2px;
+    border-color: transparent;
 }
+element-text { text-color: inherit; }
+element normal.normal,
+element alternate.normal { text-color: @fg; }
+element selected.normal  { background-color: @bg2; border-color: @amber; text-color: @amber; }
+element normal.urgent,
+element selected.urgent  { text-color: @red; }
+element normal.active,
+element selected.active  { text-color: @amber; }
 
-element selected {
-    background-color: @accent;
-    text-color: @bg;
-}
+message { padding: 8px 14px; border: 0 0 1px 0; border-color: @edge; }
+textbox { text-color: @dim; }
