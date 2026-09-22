@@ -4,40 +4,56 @@
         "source": "~/.config/fastfetch/logo.txt",
         "type": "file",
         "color": { "1": "38;5;137", "2": "38;5;179", "3": "38;5;252" },
-        "padding": { "top": 1, "right": 4, "left": 2 }
+        "padding": { "top": 2, "right": 3, "left": 1 }
     },
     "display": {
         "separator": "",
-        "key": { "width": 12 },
-        "percent": { "type": 11, "ndigits": 0, "color": { "green": "38;5;179", "yellow": "38;5;179", "red": "38;5;179" } },
-        "bar": { "char": { "elapsed": "█", "total": "░" }, "width": 12, "border": { "left": "", "right": "" } },
+        "key": { "width": 0 },
+        "percent": {
+            "type": 11, "ndigits": 0,
+            "color": { "green": "38;5;179", "yellow": "38;5;179", "red": "38;5;179" }
+        },
+        "bar": { "char": { "elapsed": "█", "total": "─" }, "width": 10, "border": { "left": "", "right": "" } },
         "constants": [
-            "\u001b[38;5;179m",
-            "\u001b[38;5;242m",
+            "\u001b[38;5;137m",
+            "\u001b[38;5;243m",
             "\u001b[38;5;252m",
-            "\u001b[0m"
+            "\u001b[0m",
+            "\u001b[38;5;179m"
         ]
     },
     "modules": [
         "break",
-        { "type": "custom", "format": "{$1}┌─ {$3}{#keys}SYSTEM{$1} ─────────────────────────{$4}" },
-        { "type": "os",      "key": "{$1}│ {$2}os     ", "format": "{$3}{pretty-name}{$4}" },
-        { "type": "kernel",  "key": "{$1}│ {$2}kernel ", "format": "{$3}{release}{$4}" },
-        { "type": "uptime",  "key": "{$1}│ {$2}uptime ", "format": "{$3}{?days}{days}d {?}{hours}h {minutes}m{$4}" },
-        { "type": "packages","key": "{$1}│ {$2}pkgs   ", "format": "{$3}{pacman}{$4}" },
-        { "type": "custom",  "format": "{$1}├─ {$3}{#keys}SHELL{$1} ──────────────────────────{$4}" },
-        { "type": "shell",   "key": "{$1}│ {$2}shell  ", "format": "{$3}{pretty-name} {version}{$4}" },
-        { "type": "terminal","key": "{$1}│ {$2}term   ", "format": "{$3}{pretty-name}{$4}" },
-        { "type": "wm",      "key": "{$1}│ {$2}wm     ", "format": "{$3}{pretty-name} {version}{$4}" },
-        { "type": "custom",  "format": "{$1}├─ {$3}{#keys}HARDWARE{$1} ───────────────────────{$4}" },
-        { "type": "cpu",     "key": "{$1}│ {$2}cpu    ", "format": "{$3}{name}{$3} {cores-physical}c/{cores-logical}t{$4}" },
-        { "type": "gpu",     "key": "{$1}│ {$2}gpu    ", "format": "{$3}{name}{$4}" },
-        { "type": "memory",  "key": "{$1}│ {$2}memory ", "format": "{$3}{used} / {total}  {$1}{percentage-bar}{$4}" },
-        { "type": "disk",    "key": "{$1}│ {$2}disk   ", "format": "{$3}{size-used} / {size-total}  {$1}{size-percentage-bar}{$4}", "folders": "/" },
-        { "type": "battery", "key": "{$1}│ {$2}batt   ", "format": "{$3}{capacity} {status}  {$1}{capacity-bar}{$4}" },
-        { "type": "custom",  "format": "{$1}└───────────────────────────────────────{$4}" },
+        { "type": "custom", "format": "{$1}╭─────────────────────────────────────────{$4}" },
+        { "type": "title",  "key": "{$1}│", "format": "  {$5}{user-name}{$2}@{$5}{host-name}{$4}" },
+        { "type": "datetime", "key": "{$1}│", "format": "  {$2}{day-pretty} {month-name-short} {year}{$4}" },
+        { "type": "custom", "format": "{$1}├─ {$2}system {$1}────────────────────────────{$4}" },
+
+        { "type": "os",       "key": "{$1}│ {$2}distro      ",  "format": "{$3}{pretty-name}{$4}" },
+        { "type": "kernel",   "key": "{$1}│ {$2}kernel      ",  "format": "{$3}{release}{$4}" },
+        { "type": "uptime",   "key": "{$1}│ {$2}uptime      ",  "format": "{$3}{?days}{days}d {?}{hours}h {minutes}m{$4}" },
+        { "type": "packages", "key": "{$1}│ {$2}packages    ","format": "{$3}{pacman}{$2} pacman{$4}" },
+
+        { "type": "custom", "format": "{$1}├─ {$2}desktop {$1}───────────────────────────{$4}" },
+        { "type": "wm",       "key": "{$1}│ {$2}wm          ", "format": "{$3}{pretty-name} {version}{$4}" },
+        { "type": "shell",    "key": "{$1}│ {$2}shell       ",   "format": "{$3}{pretty-name} {version}{$4}" },
+        { "type": "display",  "key": "{$1}│ {$2}display     ", "format": "{$3}{width}x{height}{$2} @ {$3}{refresh-rate}Hz{$4}" },
+
+        { "type": "custom", "format": "{$1}├─ {$2}hardware {$1}──────────────────────────{$4}" },
+        { "type": "cpu",      "key": "{$1}│ {$2}cpu         ",     "format": "{$3}{name}{$4}" },
+        { "type": "cpuusage", "key": "{$1}│ {$2}load        ",    "format": "{$5}{avg-bar}{$2}  {$3}{avg}{$4}" },
+        { "type": "gpu",      "key": "{$1}│ {$2}gpu         ",     "format": "{$3}{name}{$4}" },
+        { "type": "memory",   "key": "{$1}│ {$2}memory      ",  "format": "{$5}{percentage-bar}{$2}  {$3}{used}{$2} / {$3}{total}{$4}" },
+        { "type": "disk",     "key": "{$1}│ {$2}disk        ",    "format": "{$5}{size-percentage-bar}{$2}  {$3}{size-used}{$2} / {$3}{size-total}{$4}", "folders": "/" },
+        { "type": "battery",  "key": "{$1}│ {$2}battery     ", "format": "{$5}{capacity-bar}{$2}  {$3}{capacity}{$2} {status}{$4}" },
+
+        { "type": "custom", "format": "{$1}├─ {$2}network {$1}───────────────────────────{$4}" },
+        { "type": "wifi",    "key": "{$1}│ {$2}wifi        ", "format": "{$3}{ssid}{$2} · {$3}{signal-quality}{$2} · {$3}{protocol}{$4}" },
+        { "type": "localip", "key": "{$1}│ {$2}address     ", "format": "{$3}{ipv4}{$2} · {$3}{ifname}{$4}" },
+
+        { "type": "custom", "format": "{$1}╰─────────────────────────────────────────{$4}" },
         "break",
-        { "type": "colors", "symbol": "square", "paddingLeft": 2, "block": { "width": 3 } },
+        { "type": "colors", "symbol": "square", "paddingLeft": 3, "block": { "width": 2 } },
         "break"
     ]
 }
