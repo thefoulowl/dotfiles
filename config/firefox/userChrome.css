@@ -1,0 +1,61 @@
+/* Firefox, industrial. Graphite chrome, bone text, amber on the active tab.
+   Applied by bin/firefox-theme (needs toolkit.legacyUserProfileCustomizations). */
+:root {
+  --ind-bg:    #0b0c0e;
+  --ind-bg1:   #131417;
+  --ind-bg2:   #1c1e22;
+  --ind-edge:  #2a2d33;
+  --ind-fg:    #d6d3c9;
+  --ind-dim:   #7d7a72;
+  --ind-amber: #e0a030;
+
+  --toolbar-bgcolor: var(--ind-bg) !important;
+  --toolbar-color: var(--ind-fg) !important;
+  --tab-selected-bgcolor: var(--ind-bg2) !important;
+  --tab-selected-textcolor: var(--ind-fg) !important;
+  --toolbarbutton-icon-fill: var(--ind-fg) !important;
+  --lwt-accent-color: var(--ind-bg) !important;
+  --arrowpanel-background: var(--ind-bg1) !important;
+  --arrowpanel-color: var(--ind-fg) !important;
+  --arrowpanel-border-color: var(--ind-edge) !important;
+  --focus-outline-color: var(--ind-amber) !important;
+}
+
+/* no window controls, no rounding anywhere */
+.titlebar-buttonbox-container { display: none !important; }
+#navigator-toolbox, #nav-bar, #PersonalToolbar, .tabbrowser-tab, #urlbar {
+  border-radius: 0 !important;
+}
+
+#navigator-toolbox { border-bottom: 1px solid var(--ind-edge) !important; }
+#nav-bar { box-shadow: none !important; border-top: 1px solid var(--ind-edge) !important; }
+
+/* tabs: flat strips, amber rule under the active one */
+.tabbrowser-tab { font-size: 12px !important; }
+.tab-background { border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; }
+.tab-background[selected] {
+  background: var(--ind-bg2) !important;
+  border-bottom: 1px solid var(--ind-amber) !important;
+}
+.tabbrowser-tab[selected] .tab-label { color: var(--ind-amber) !important; }
+.tab-line, .tab-background[selected]::before { display: none !important; }
+
+/* url bar: a plate, amber when focused */
+#urlbar-background {
+  background: var(--ind-bg1) !important;
+  border: 1px solid var(--ind-edge) !important;
+  border-radius: 0 !important;
+}
+#urlbar[focused="true"] > #urlbar-background { border-color: var(--ind-amber) !important; }
+#urlbar-results { background: var(--ind-bg1) !important; }
+.urlbarView-row[selected], .urlbarView-row:hover {
+  background: var(--ind-bg2) !important;
+  border-radius: 0 !important;
+}
+
+/* menus and panels */
+menupopup, panel { --panel-background: var(--ind-bg1) !important; }
+menupopup > menuitem[_moz-menuactive="true"] { background-color: var(--ind-bg2) !important; }
+
+/* findbar / sidebar */
+findbar, #sidebar-header { background: var(--ind-bg) !important; color: var(--ind-fg) !important; }

@@ -1,0 +1,16 @@
+#!/bin/bash
+# Pause hypridle while something is actually playing (audio out of a player,
+# or a fullscreen window). Without this the screen dims mid-film.
+# Run from autostart; polls cheaply every 30s.
+busy() {
+  playerctl -a status 2>/dev/null | grep -q Playing && return 0
+  hyprctl -j clients 2>/dev/null | jq -e 'any(.[]; .fullscreen > 0)' >/dev/null 2>&1
+}
+state=on
+while sleep 30; do
+  if busy; then
+    [ "$state" = off ] || { systemctl --user stop hypridle 2>/dev/null || pkill -x hypridle; state=off; }
+  else
+    [ "$state" = on ] || { setsid hypridle >/dev/null 2>&1 & state=on; }
+  fi
+done

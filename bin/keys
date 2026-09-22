@@ -1,0 +1,17 @@
+#!/bin/bash
+# Keybind cheatsheet, read live from Hyprland (each bind carries a
+# `description` flag in binds.lua), so it can never drift from the config.
+# usage: keys
+mods() {  # modmask -> readable prefix
+  local m=$1 out=""
+  (( m & 64 )) && out+="Super+"
+  (( m & 8  )) && out+="Alt+"
+  (( m & 4  )) && out+="Ctrl+"
+  (( m & 1  )) && out+="Shift+"
+  printf '%s' "$out"
+}
+hyprctl binds -j | jq -r '.[] | select(.description != "") | select(.key|startswith("switch")|not)
+        | "\(.modmask)\t\(.key)\t\(.description)"' |
+while IFS=$'\t' read -r mask key d; do
+    printf '%-24s  %s\n' "$(mods "$mask")${key/grave/\`}" "$d"
+done | sort -u -k2 | rofi -dmenu -i -p keys -l 18 -theme-str 'window { width: 640px; }' >/dev/null

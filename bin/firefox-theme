@@ -1,0 +1,22 @@
+#!/bin/bash
+# Install the industrial Firefox chrome into the default profile.
+# Firefox must have been launched once so a profile exists.
+# usage: firefox-theme [install|remove]
+src=~/.config/firefox
+ini=~/.mozilla/firefox/profiles.ini
+[ -f "$ini" ] || { echo "no Firefox profile yet — launch Firefox once, then re-run"; exit 1; }
+prof=$(awk -F= '/^\[Install/{i=1} i&&/^Default=/{print $2; exit}' "$ini")
+[ -n "$prof" ] || prof=$(awk -F= '/^Default=1/{found=1} /^Path=/{p=$2} found&&p{print p; exit}' "$ini")
+dir=~/.mozilla/firefox/$prof
+[ -d "$dir" ] || { echo "profile dir not found: $dir"; exit 1; }
+
+case "${1:-install}" in
+  install)
+    mkdir -p "$dir/chrome"
+    ln -sfn "$src/userChrome.css" "$dir/chrome/userChrome.css"
+    ln -sfn "$src/user.js" "$dir/user.js"
+    echo "themed $prof — restart Firefox" ;;
+  remove)
+    rm -f "$dir/chrome/userChrome.css" "$dir/user.js"
+    echo "removed from $prof — restart Firefox (prefs already set stay until reset)" ;;
+esac

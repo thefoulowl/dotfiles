@@ -23,7 +23,8 @@ sudo pacman -S --needed --noconfirm \
     greetd greetd-tuigreet \
     qt5-wayland qt6-wayland qt6ct \
     ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji \
-    python python-pillow yazi btop fastfetch power-profiles-daemon
+    python python-pillow yazi btop fastfetch power-profiles-daemon \
+    imv mpv satty hyprpicker
 
 echo "==> ~/.config"
 # drop symlinks into this repo that no longer resolve (leftovers of old setups)
@@ -39,6 +40,7 @@ done
 backup ~/.config/wallpaper
 ln -sfn "$REPO/wallpaper" ~/.config/wallpaper
 for b in "$REPO"/bin/*; do ln -sfn "$b" ~/.local/bin/"$(basename "$b")"; done
+backup ~/.config/mimeapps.list; ln -sfn "$REPO/config/mimeapps/mimeapps.list" ~/.config/mimeapps.list
 backup ~/.bashrc;  ln -sfn "$REPO/bashrc"  ~/.bashrc
 backup ~/.inputrc; ln -sfn "$REPO/inputrc" ~/.inputrc
 
@@ -66,3 +68,5 @@ echo "done. reboot -> greetd -> Hyprland."
 echo "  Super+Return terminal   Super+D launcher    Super+Escape power"
 echo "  Super+X lock            Super+W wallpaper   Super+I wifi"
 echo "  Super+P area shot       Super+V clipboard   Super+\` scratch terminal"
+echo "  Super+/ shows every keybind. After launching Firefox once, run"
+echo "  firefox-theme to apply the matching browser chrome."

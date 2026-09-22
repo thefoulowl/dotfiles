@@ -8,4 +8,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
     hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/nightlight restore")
+    -- keep hypridle out of the way while something is playing
+    hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/idle-guard")
 end)

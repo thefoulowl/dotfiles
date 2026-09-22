@@ -23,6 +23,11 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 | **mako DND** | `bin/dnd` toggles do-not-disturb (bell appears in the bar) and lists notification history in rofi |
 | **greetd + tuigreet** | TUI login, remembers your user, launches Hyprland |
 | **GTK 3/4** | Adwaita-dark recoloured graphite/amber, no CSD buttons |
+| **Qt** | qt6ct with a matching custom palette, so Qt dialogs (polkit) aren't stock-light |
+| **Firefox** | `userChrome.css` + prefs: graphite chrome, flat tabs with an amber rule, no titlebar — apply with `firefox-theme` |
+| **fastfetch** | amber Arch logo, minimal rows, shown on every new terminal |
+| **satty** | screenshots open in an annotator before they land in `~/Pictures/shots` |
+| **idle-guard** | pauses hypridle while a player is playing or a window is fullscreen, so films don't get locked mid-scene |
 | **pipewire / wireplumber** | Bluetooth speaker EQ profiles + `goforit` (hardware-specific, predates this rice) |
 
 ## Keys (`Super` = mod)
@@ -52,6 +57,7 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 | `Super+X` | lock |
 | `Super+Escape` | power menu |
 | `Super+Shift+B` | toggle bar |
+| `Super+/` | **cheatsheet: every keybind**, read live from Hyprland |
 | `Super+Shift+R` | reload config |
 
 ## Install
