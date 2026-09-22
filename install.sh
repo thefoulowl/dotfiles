@@ -51,7 +51,10 @@ for dm in ly@tty1 ly sddm gdm lightdm; do
     systemctl is-enabled -q "$dm.service" 2>/dev/null && sudo systemctl disable "$dm.service" && echo "    disabled $dm"
 done
 sudo systemctl enable greetd.service
-sudo systemctl enable NetworkManager.service bluetooth.service 2>/dev/null || true
+# wifi: NetworkManager drives iwd (keeps iwd's saved networks; no wpa_supplicant)
+sudo install -Dm644 "$REPO/etc/NetworkManager/conf.d/wifi_backend.conf" /etc/NetworkManager/conf.d/wifi_backend.conf
+sudo systemctl disable --now wpa_supplicant.service 2>/dev/null || true
+sudo systemctl enable iwd.service NetworkManager.service bluetooth.service 2>/dev/null || true
 
 echo
 echo "done. reboot -> greetd -> Hyprland."
