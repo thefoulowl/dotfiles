@@ -184,5 +184,12 @@ findbar, .browserContainer > findbar {
 }
 notification-message { background: var(--ind-bg1) !important; color: var(--ind-fg) !important; }
 
+/* the Firefox logo favicon on a new tab, and the empty-bookmarks nag */
+.tabbrowser-tab[image^="chrome://"] .tab-icon-image,
+.tabbrowser-tab[image*="branding"] .tab-icon-image,
+.tabbrowser-tab .tab-icon-image[src^="chrome://"],
+#PersonalToolbar toolbarbutton#OtherBookmarks,
+#PersonalToolbar #personal-toolbar-empty { display: none !important; }
+
 /* ── loading bar + selection use the accent ────────────────────────── */
 #tabbrowser-tabs .tab-throbber { fill: var(--ind-amber) !important; }

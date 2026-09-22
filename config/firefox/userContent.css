@@ -1,15 +1,58 @@
-/* Content-side: make Firefox's own pages match the chrome.
- * Installed by bin/firefox-theme alongside userChrome.css. */
-@-moz-document url-prefix("about:blank"), url-prefix("about:newtab"), url-prefix("about:home") {
-  :root, body { background: #0b0c0e !important; }
+/* Content side: Firefox's own pages, matched to the desktop.
+ * Installed by bin/firefox-theme. */
+
+/* ── new tab: nothing but our mark ─────────────────────────────────── */
+@-moz-document url-prefix("about:newtab"), url-prefix("about:home"), url-prefix("about:blank") {
+  :root, body, .activity-stream, main, .outer-wrapper {
+    background: #0b0c0e !important;
+  }
+
+  /* every stock widget goes */
+  .logo-and-wordmark, .icon-wordmark, .brand-logo, .logo,
+  .search-wrapper, .search-inner-wrapper, .fake-textbox, .search-handoff-button,
+  .top-sites, .top-sites-list, section.collapsible-section,
+  .ds-outer-wrapper-breakpoint-override, .ds-layout, [data-section-id],
+  .weather, .weatherCard, .weatherSponsorText,
+  .personalize-button, .customize-menu, .personalizeButtonWrapper,
+  .prefs-button, .ASRouterButton, .snippets, .message-wrapper,
+  .discovery-stream, .sections-list, .body-wrapper {
+    display: none !important;
+  }
+
+  /* …and ours takes the space: the wallpaper's brackets around a wordmark */
+  body::before {
+    content: "┌─                                    ─┐\00000A\00000A\00000A\00000Av a n i l l a\00000A\00000A──────────────────────────\00000A\00000Aarch · hyprland\00000A\00000A\00000A\00000A└─                                    ─┘";
+    white-space: pre;
+    display: block;
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: max-content;
+    height: max-content;
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: center;
+    color: #e0a030;
+    opacity: 0.9;
+    pointer-events: none;
+  }
 }
+
+/* ── about: pages inherit the palette ──────────────────────────────── */
 @-moz-document url-prefix("about:") {
   :root {
     --in-content-page-background: #0b0c0e !important;
     --in-content-box-background: #131417 !important;
+    --in-content-box-background-odd: #131417 !important;
     --in-content-page-color: #d6d3c9 !important;
+    --in-content-text-color: #d6d3c9 !important;
+    --in-content-deemphasized-text: #7d7a72 !important;
     --in-content-accent-color: #e0a030 !important;
+    --in-content-primary-button-background: #e0a030 !important;
+    --in-content-primary-button-text-color: #0b0c0e !important;
     --in-content-border-color: #2a2d33 !important;
     --link-color: #e0a030 !important;
+    --link-color-hover: #f0b850 !important;
   }
 }
