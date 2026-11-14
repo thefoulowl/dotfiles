@@ -18,3 +18,6 @@ inode/directory=yazi.desktop
 text/html=firefox.desktop
 x-scheme-handler/http=firefox.desktop
 x-scheme-handler/https=firefox.desktop
+
+[Added Associations]
+application/zip=yazi.desktop;
