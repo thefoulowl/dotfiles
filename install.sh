@@ -24,7 +24,7 @@ sudo pacman -S --needed --noconfirm \
     qt5-wayland qt6-wayland qt6ct \
     ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji \
     python python-pillow yazi btop fastfetch power-profiles-daemon \
-    imv mpv satty hyprpicker meson ninja
+    imv mpv satty hyprpicker meson ninja prettier
 
 echo "==> ~/.config"
 # drop symlinks into this repo that no longer resolve (leftovers of old setups)
