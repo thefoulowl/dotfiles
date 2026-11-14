@@ -1,15 +1,39 @@
 #!/bin/bash
-# wifi picker: rofi over nmcli. Known networks connect straight away,
-# new ones prompt for a passphrase.
+# wifi picker: rofi over nmcli. New networks prompt for a passphrase; known
+# ones connect straight away, and re-prompt if that connect fails — a router
+# whose key changed otherwise leaves you stuck retrying the stale one.
 nmcli dev wifi rescan >/dev/null 2>&1
 list=$(nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY dev wifi list | awk -F: '$2!="" && !seen[$2]++ {
   printf "%s %-32s %3s%%  %s\n", ($1=="*"?">":" "), $2, $3, $4 }')
 choice=$(printf '%s\n' "$list" | rofi -dmenu -p "wifi" -l 10) || exit 0
 [ -n "$choice" ] || exit 0
 ssid=$(printf '%s' "$choice" | cut -c3- | awk '{ $(NF)=""; $(NF-1)=""; sub(/[ \t]+$/,""); print }')
+
+ok()   { notify-send -a wifi "connected" "$ssid"; exit 0; }
+fail() { notify-send -a wifi -u critical "failed" "$ssid"; exit 1; }
+
+# Drop every stored copy of the key. NM keeps one in the connection profile,
+# but under wifi.backend=iwd the passphrase actually lives in iwd's own known
+# network file, and a stale one there outlives the profile.
+forget() {
+  nmcli con delete id "$ssid" >/dev/null 2>&1
+  pkexec rm -f "/var/lib/iwd/$ssid.psk" >/dev/null 2>&1
+}
+
+join() {
+  local pass=$1
+  nmcli dev wifi connect "$ssid" password "$pass" >/dev/null 2>&1 && ok || fail
+}
+
 if nmcli -t -f NAME con show | grep -qxF "$ssid"; then
-  nmcli con up id "$ssid" >/dev/null 2>&1 && notify-send -a wifi "connected" "$ssid" || notify-send -a wifi -u critical "failed" "$ssid"
+  nmcli con up id "$ssid" >/dev/null 2>&1 && ok
+  # Could be a changed key, could be a weak signal, so ask rather than assume:
+  # escaping here leaves the saved profile alone.
+  pass=$(rofi -dmenu -password -p "$ssid failed — new passphrase (esc to skip)" -l 0) || fail
+  [ -n "$pass" ] || fail
+  forget
+  join "$pass"
 else
   pass=$(rofi -dmenu -password -p "passphrase for $ssid" -l 0) || exit 0
-  nmcli dev wifi connect "$ssid" password "$pass" >/dev/null 2>&1 && notify-send -a wifi "connected" "$ssid" || notify-send -a wifi -u critical "failed" "$ssid"
+  join "$pass"
 fi
