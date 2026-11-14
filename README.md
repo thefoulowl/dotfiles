@@ -43,7 +43,7 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 | `Super+Q` | close |
 | `Super+F` / `Super+M` | fullscreen / maximize |
 | `Super+Space` / `Super+Shift+Space` | float / pin |
-| `Super+H J K L` (+`Shift` / +`Ctrl`) | focus / move / resize |
+| `Super+H J K L` (+`Shift` / +`Ctrl`) | focus / move / resize (focus up is `Super+Up`; `Super+K` is taken, below) |
 | `Alt+Tab` | cycle windows |
 | `Super+1..0` (+`Shift`) | workspace / move window there |
 | `Super+Tab` / `Super+[ ]` | previous workspace / prev-next |
@@ -58,6 +58,7 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 | `Super+Shift+V` | notification history |
 | `Super+F1` | cycle power profile |
 | `Super+X` | lock |
+| `Super+K` | disable keyboard + touchpad; `Super+K` again re-enables (works under the lock screen, unlocks on config reload) |
 | `Super+Escape` | power menu |
 | `Super+Shift+B` | toggle bar |
 | `Super+/` | **cheatsheet: every keybind**, read live from Hyprland |
