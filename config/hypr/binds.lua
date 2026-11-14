@@ -46,7 +46,9 @@ hl.bind(mod .. " + C",             hl.dsp.window.center(), { description = "cent
 local dirs = { H = "left", L = "right", K = "up", J = "down",
                left = "left", right = "right", up = "up", down = "down" }
 for key, dir in pairs(dirs) do
-    hl.bind(mod .. " + " .. key,             hl.dsp.focus({ direction = dir }), { description = "focus " .. dir })
+    if key ~= "K" then -- SUPER+K is the keyboard/touchpad lock (inputlock.lua); SUPER+Up still focuses up
+        hl.bind(mod .. " + " .. key,         hl.dsp.focus({ direction = dir }), { description = "focus " .. dir })
+    end
     hl.bind(mod .. " + SHIFT + " .. key,     hl.dsp.window.move({ direction = dir }), { description = "move window " .. dir })
 end
 hl.bind(mod .. " + CTRL + H", hl.dsp.window.resize({ x = -40, y = 0,   relative = true }), { repeating = true, description = "resize window" })
