@@ -1,16 +1,31 @@
 #!/bin/bash
-# Pause hypridle while something is actually playing (audio out of a player,
-# or a fullscreen window). Without this the screen dims mid-film.
+# Hold a logind idle inhibitor while something is actually playing (audio out
+# of a player, or a fullscreen window), so hypridle doesn't dim/lock mid-film.
+# hypridle honours logind inhibitors, so it stays running the whole time —
+# never kill/respawn it: duplicate instances' brightnessctl -s/-r pairs clobber
+# each other and ratchet the brightness down.
 # Run from autostart; polls cheaply every 30s.
 busy() {
   playerctl -a status 2>/dev/null | grep -q Playing && return 0
-  hyprctl -j clients 2>/dev/null | jq -e 'any(.[]; .fullscreen > 0)' >/dev/null 2>&1
+  # players without MPRIS (mpv here) only show up as a fullscreen window.
+  # Only those count — a fullscreen terminal must not keep the session unlocked.
+  # .fullscreen: 1 = maximized, 2 = fullscreen, 3 = both
+  hyprctl -j clients 2>/dev/null |
+    jq -e 'any(.[]; .fullscreen >= 2 and (.class | test("^(mpv|vlc)$")))' >/dev/null 2>&1
 }
-state=on
-while sleep 30; do
+inhibitor=
+release() { [ -n "$inhibitor" ] && kill -- -"$inhibitor" 2>/dev/null; inhibitor=; }
+trap 'release; exit' EXIT INT TERM
+while :; do
   if busy; then
-    [ "$state" = off ] || { systemctl --user stop hypridle 2>/dev/null || pkill -x hypridle; state=off; }
+    if [ -z "$inhibitor" ] || ! kill -0 "$inhibitor" 2>/dev/null; then
+      # own process group, so release() takes out systemd-inhibit and its sleep together
+      setsid systemd-inhibit --what=idle --mode=block --who=idle-guard \
+        --why="media playing" sleep infinity &
+      inhibitor=$!
+    fi
   else
-    [ "$state" = on ] || { setsid hypridle >/dev/null 2>&1 & state=on; }
+    release
   fi
+  sleep 30 & wait $!  # backgrounded so the trap fires right away on TERM
 done

@@ -18,7 +18,7 @@ sudo pacman -S --needed --noconfirm \
     xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
     waybar rofi foot mako swayosd \
     grim slurp wl-clipboard cliphist jq \
-    brightnessctl playerctl pavucontrol \
+    brightnessctl playerctl pavucontrol udiskie \
     networkmanager bluez bluez-utils \
     greetd greetd-tuigreet \
     qt5-wayland qt6-wayland qt6ct \

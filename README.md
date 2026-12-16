@@ -28,7 +28,8 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 | **Firefox** | `userChrome.css` + `userContent.css` + prefs: graphite chrome, no titlebar, and a new tab stripped of every stock widget — logo, search box, top sites, weather, stories — replaced by the rice's own mark. `firefox-theme list` shows profiles, `firefox-theme install <name>` targets one (Firefox 155+ keeps profiles under `~/.config/mozilla`) |
 | **fetch** | `fetch` animates the panel in line by line on every new terminal; `fetch --live` redraws it once a second on the alternate screen; `fetch --plain` for pipes. A large two-tone Arch logo inside the wallpaper's corner brackets, beside a rail of `system` / `desktop` / `hardware` / `network` rows with monochrome amber usage bars — scaled for a fullscreen terminal (110 of 115 columns) |
 | **satty** | screenshots open in an annotator before they land in `~/Pictures/shots` |
-| **idle-guard** | pauses hypridle while a player is playing or a window is fullscreen, so films don't get locked mid-scene |
+| **udiskie** | mounts removable drives at login and on insertion, with desktop notifications |
+| **idle-guard** | holds a logind idle inhibitor while a player is playing (or mpv or VLC is fullscreen), so films don't get dimmed or locked mid-scene |
 | **pipewire / wireplumber** | Bluetooth speaker EQ profiles + `goforit` (hardware-specific, predates this rice) |
 | **neovim** | `lua/plugins/*.lua`, one file per plugin — matches typecraft's "Neovim for Newbs"; `lazy-lock.json` pins versions |
 
