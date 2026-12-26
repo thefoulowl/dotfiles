@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# dconf keys that GTK3/4 apps read in preference to ~/.config/gtk-*/settings.ini.
+# Needed on Ubuntu after removing GNOME: nothing else sets these, and a stale
+# value (e.g. a purged Yaru theme) silently drops every GTK app to a light theme.
+set -euo pipefail
+i=org.gnome.desktop.interface
+gsettings set $i gtk-theme     'Adwaita-dark'
+gsettings set $i icon-theme    'Adwaita'
+gsettings set $i cursor-theme  'Adwaita'
+gsettings set $i cursor-size   20
+gsettings set $i color-scheme  'prefer-dark'
+gsettings set $i font-name     'JetBrainsMono Nerd Font 10'
+gsettings set $i monospace-font-name 'JetBrainsMono Nerd Font 10'
+echo "gsettings applied:"
+for k in gtk-theme icon-theme cursor-theme color-scheme; do printf "  %-14s %s\n" "$k" "$(gsettings get $i $k)"; done
