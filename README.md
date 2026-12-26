@@ -65,6 +65,37 @@ Hyprland on Arch. Industrial: graphite, bone text, one amber accent, hard
 | `Super+/` | **cheatsheet: every keybind**, read live from Hyprland |
 | `Super+Shift+R` | reload config |
 
+## Ubuntu 26.04 port
+
+The Lua configs (`config/hypr/*.lua`) need **Hyprland >= 0.56**. Ubuntu 26.04 ships
+**0.53.3**, which reads hyprlang only — so `config/hypr/*.conf` are hyprlang
+translations of the same configuration. Hyprland prefers `hyprland.conf`, so both
+sets can coexist: Arch/newer uses the Lua, Ubuntu uses the `.conf`.
+
+Validated: Hyprland 0.53.3 parses the `.conf` set with zero config errors, zero
+unknown options and zero deprecation warnings.
+
+### Differences on Ubuntu
+
+| Arch | Ubuntu | Why |
+|---|---|---|
+| Lua config | hyprlang `.conf` | 0.53.3 predates Lua support |
+| `Super+K` swallows all input | touchpad only (`bin/inputlock`) | hyprlang has no catch-all bind |
+| `hyprsunset` | `wlsunset` via shim in `~/.local/bin` | not packaged |
+| `satty` | `swappy` via shim in `~/.local/bin` | not packaged |
+| `yazi` file manager | `nemo` | dropped by choice |
+| `greetd` + `tuigreet` | GDM retained | keeps a working login while testing |
+| NetworkManager -> `iwd` | left on wpa_supplicant | switching backends mid-session risks connectivity |
+| `mpvpaper` from AUR | built from source to `/usr/local/bin` | not packaged |
+
+Shims live in `~/.local/bin` so the scripts in `bin/` run unmodified.
+
+### Fixed during the port
+
+`config/hypr/hyprpaper.conf` and `etc/udev/rules.d/90-power-profile.rules` both
+hardcoded `/home/thefoulowl` and `su thefoulowl`; these are now `$HOME` / the live
+user and would otherwise have failed silently.
+
 ## Install
 
 ```sh
