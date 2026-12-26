@@ -299,3 +299,19 @@ cat <<'EOF'
       40 "windowrulev2 is deprecated" lines are EXPECTED on Hyprland 0.53.x and
       harmless. Anything saying "invalid field" is real.
 EOF
+
+# ---------------------------------------------------------------------------
+# NOTE FOR ANYONE (HUMAN OR AGENT) TOUCHING greetd ON A LIVE MACHINE
+#
+#   systemctl stop greetd        -> KILLS THE ACTIVE DESKTOP SESSION.
+#   systemctl restart greetd     -> same.
+#
+# greetd is the PARENT of the session it launched. Stopping it terminates your
+# compositor, your terminals and anything unsaved. Safe ways to work on it:
+#
+#   greetd -V / cat /etc/greetd/config.toml    inspect without touching the service
+#   systemctl is-active greetd                check state
+#   systemd-analyze verify greetd.service     validate the unit
+#
+# To test a change, reboot deliberately - do not bounce the service under a user.
+# ---------------------------------------------------------------------------
