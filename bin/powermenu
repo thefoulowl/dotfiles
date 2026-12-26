@@ -4,7 +4,7 @@ choice=$(printf 'lock\nsuspend\nlogout\nreboot\nshutdown' | rofi -dmenu -p "powe
 case "$choice" in
   lock)     hyprlock ;;
   suspend)  systemctl suspend ;;
-  logout)   hyprctl dispatch 'hl.dsp.exit()' ;;
+  logout)   hyprctl dispatch exit ;;
   reboot)   systemctl reboot ;;
   shutdown) systemctl poweroff ;;
 esac
