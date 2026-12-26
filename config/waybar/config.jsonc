@@ -65,6 +65,12 @@
     "cpu":    { "format": "<span color='#e0a030'></span> {usage:>2}%", "interval": 2, "on-click": "foot -e btop" },
     "memory": { "format": "<span color='#e0a030'></span> {percentage:>2}%", "interval": 5, "tooltip-format": "{used:0.1f} / {total:0.1f} GiB", "on-click": "foot -e btop" },
     "temperature": {
+        // No explicit sensor => waybar falls back to thermal_zone0, which on Meteor
+        // Lake is INT3400: a DPTF policy device, not a thermometer. It reports a
+        // constant 20C. coretemp "Package id 0" is the real package sensor. Use the
+        // stable platform path - hwmonN numbering is not stable across reboots.
+        "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+        "input-filename": "temp1_input",
         "format": "<span color='#e0a030'></span> {temperatureC}°",
         "critical-threshold": 85,
         "format-critical": "<span color='#c8452e'> {temperatureC}°</span>",
