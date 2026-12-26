@@ -2,8 +2,8 @@
 # warm tint toggle via hyprsunset; remembered across logins.
 # usage: nightlight | nightlight restore
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/nightlight
-on()  { pkill -x hyprsunset; setsid hyprsunset -t 3800 >/dev/null 2>&1 & }
-off() { pkill -x hyprsunset; }
+on()  { pkill -x hyprsunset; pkill -x wlsunset; setsid hyprsunset -t 3800 >/dev/null 2>&1 & }
+off() { pkill -x hyprsunset; pkill -x wlsunset; }   # Debian shim execs wlsunset, so match both
 case "$1" in
   restore) [ -e "$STATE" ] && on ;;
   *)
