@@ -107,6 +107,24 @@ git clone https://github.com/thefoulowl/dotfiles ~/dotfiles
 repo. Reboot when it finishes; greetd replaces whatever login manager was
 enabled.
 
+### Installing on Debian / Ubuntu
+
+```sh
+git clone https://github.com/thefoulowl/dotfiles ~/dotfiles
+~/dotfiles/install_deb.sh                  # rice only, keeps your login manager
+~/dotfiles/install_deb.sh --login-manager  # + greetd/tuigreet
+# reboot, verify Hyprland starts, THEN:
+~/dotfiles/install_deb.sh --strip-gnome
+```
+
+`install_deb.sh` is the Debian-family counterpart to `install.sh`. It handles every
+package-name difference, builds `mpvpaper` from source, fetches the Nerd Font
+(not packaged), installs shims so `bin/` runs unmodified, rewrites paths hardcoded
+to another user, and sets the dconf keys and portal backends that GNOME used to
+provide. `--strip-gnome` **refuses to run** unless greetd is already active, because
+purging `gnome-shell` removes `gdm3` as a hard dependency and would leave no login
+manager.
+
 ## Palette
 
 `config/hypr/colors.conf` is the reference; the same hex values are
