@@ -17,6 +17,13 @@ set -euo pipefail
 
 [ "$(id -u)" -ne 0 ] || { echo "run as your user, not root (it calls sudo itself)" >&2; exit 1; }
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# If the repo lives outside $HOME (e.g. /opt/dotfiles), configs are linked THROUGH
+# ~/.pleasekeepme so that relocating it later means changing one symlink, not twenty.
+LINKROOT="$REPO"
+case "$REPO" in
+  "$HOME"/*) : ;;
+  *) ln -sfn "$REPO" "$HOME/.pleasekeepme"; LINKROOT="$HOME/.pleasekeepme" ;;
+esac
 TS="$(date +%Y%m%d-%H%M%S)"
 DO_LM=0; DO_STRIP=0
 for a in "$@"; do case "$a" in
@@ -144,12 +151,12 @@ for c in "$REPO"/config/*; do
   n=$(basename "$c")
   [ "$n" = mimeapps ] && continue        # handled below
   backup ~/.config/"$n"
-  ln -sfn "$c" ~/.config/"$n"
+  ln -sfn "$LINKROOT/config/$n" ~/.config/"$n"
 done
-backup ~/.config/wallpaper;     ln -sfn "$REPO/wallpaper" ~/.config/wallpaper
-backup ~/.bashrc;               ln -sfn "$REPO/bashrc"  ~/.bashrc
-backup ~/.inputrc;              ln -sfn "$REPO/inputrc" ~/.inputrc
-for b in "$REPO"/bin/*; do ln -sfn "$b" ~/.local/bin/"$(basename "$b")"; done
+backup ~/.config/wallpaper;     ln -sfn "$LINKROOT/wallpaper" ~/.config/wallpaper
+backup ~/.bashrc;               ln -sfn "$LINKROOT/bashrc"  ~/.bashrc
+backup ~/.inputrc;              ln -sfn "$LINKROOT/inputrc" ~/.inputrc
+for b in "$REPO"/bin/*; do ln -sfn "$LINKROOT/bin/$(basename "$b")" ~/.local/bin/"$(basename "$b")"; done
 note "configs symlinked into the repo (editing live config edits the repo)"
 
 # mimeapps: this rice drops yazi on Debian in favour of nemo
@@ -173,7 +180,8 @@ say "paths hardcoded to another user"
 for f in "$REPO"/config/hypr/hyprpaper.conf "$REPO"/etc/udev/rules.d/*.rules; do
   [ -f "$f" ] || continue
   if grep -qE "/home/[a-z_][a-z0-9_-]*" "$f" && ! grep -q "/home/$USER" "$f"; then
-    sed -i -E "s|/home/[a-z_][a-z0-9_-]*|$HOME|g" "$f"; note "rewrote paths in $(basename "$f")"
+    sed -i -E "s|/home/[a-z_][a-z0-9_-]*/dotfiles|$REPO|g; s|/home/[a-z_][a-z0-9_-]*|$HOME|g" "$f"
+    note "rewrote paths in $(basename "$f")"
   fi
   if grep -qE "su [a-z_][a-z0-9_-]* -c" "$f" && ! grep -q "su $USER -c" "$f"; then
     sed -i -E "s|su [a-z_][a-z0-9_-]* -c|su $USER -c|g" "$f"; note "rewrote user in $(basename "$f")"

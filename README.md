@@ -130,3 +130,12 @@ manager.
 `config/hypr/colors.conf` is the reference; the same hex values are
 repeated in waybar, rofi, foot, mako, swayosd and GTK — `grep -r e0a030`
 finds every accent use if you want to retheme.
+
+### Repo location
+
+The repo does not have to live in `$HOME`. If it is elsewhere (this machine keeps it
+in `/opt/dotfiles`), `install_deb.sh` creates `~/.pleasekeepme -> <repo>` and links
+every config **through that symlink**, so relocating later means changing one link
+rather than twenty. `/opt` is root-owned by default, so the installer expects the
+repo to be chowned to you — otherwise "editing the live config edits the repo" would
+require sudo.
