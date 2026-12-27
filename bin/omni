@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""omni - tiny terminal client for an Omnara agent.
+
+    omni            attach to the configured agent: show recent, stream live, type to send
+    omni --dump 40  print the last 40 events and exit
+    omni --agent ID use a different agent id
+    omni --pick     choose org / project / agent interactively and save
+
+Token: ~/.config/omni/token  (personal token, omnara_pat_v1_...)
+Config after first run: ~/.config/omni/agent  (org= / project= / agent=)
+"""
+import json, os, sys, time, threading
+from pathlib import Path
+import requests
+
+API = os.environ.get("OMNARA_API", "https://api.omnara.com/v1")
+CFG = Path.home() / ".config" / "omni"
+
+C_DIM, C_YOU, C_BOT, C_TOOL, C_ERR, C_R = "\033[2m", "\033[1;36m", "\033[1;37m", "\033[33m", "\033[31m", "\033[0m"
+
+def token():
+    t = os.environ.get("OMNARA_TOKEN") or (CFG / "token").read_text().strip()
+    if not t: sys.exit("no token: put a personal token in ~/.config/omni/token")
+    return t
+
+S = requests.Session()
+S.headers["Authorization"] = "Bearer " + token()
+
+def get(path, **kw):
+    r = S.get(API + path, timeout=30, **kw); r.raise_for_status(); return r.json()
+
+def post(path, body):
+    r = S.post(API + path, json=body, timeout=30); r.raise_for_status(); return r.json()
+
+def load_cfg():
+    c = {}
+    p = CFG / "agent"
+    if p.exists():
+        for line in p.read_text().splitlines():
+            if "=" in line:
+                k, v = line.split("=", 1); c[k.strip()] = v.strip()
+    return c
+
+def save_cfg(c):
+    CFG.mkdir(parents=True, exist_ok=True)
+    (CFG / "agent").write_text("".join(f"{k}={v}\n" for k, v in c.items()))
+
+def discover(pick=False):
+    c = load_cfg()
+    if "org" not in c:
+        me = get("/me"); c["org"] = me["orgs"][0]["id"]
+    if "project" not in c:
+        d = get(f"/orgs/{c['org']}/projects?limit=50")
+        c["project"] = d["data"][0]["id"]
+    if "agent" not in c or pick:
+        d = get(f"/orgs/{c['org']}/projects/{c['project']}/agents?limit=50")
+        ags = d.get("data", [])
+        if (pick or len(ags) > 1) and sys.stdin.isatty():
+            for i, a in enumerate(ags):
+                print(f"  [{i}] {a.get('id')}  {a.get('name') or ''}  {a.get('created_at','')[:19]}")
+            try: i = input("select agent [0]: ").strip() or "0"
+            except EOFError: i = "0"
+            c["agent"] = ags[int(i)]["id"]
+        else:
+            c["agent"] = ags[0]["id"]
+    save_cfg(c)
+    return c
+
+def block_text(b):
+    t = b.get("type")
+    if t == "text": return b.get("text", "")
+    if t == "structured_data":
+        v = b.get("value") or {}
+        out = (v.get("output") or "").strip().splitlines()
+        state = v.get("state", "?")
+        head = out[0][:100] if out else ""
+        return f"[tool {state}] {head}" + (f"  … {len(out)-1} more lines" if len(out) > 1 else "")
+    if t == "media": return f"[{b.get('media_type','media')}]"
+    return ""
+
+def render(e, compact=True):
+    k = e.get("event_kind"); blocks = e.get("content_blocks") or []
+    txt = "\n".join(x for x in (block_text(b) for b in blocks) if x)
+    if k == "agent_input":
+        if txt: print(f"{C_YOU}you>{C_R} {txt}", flush=True)
+    elif k == "model_output":
+        if txt: print(f"\n{C_BOT}bot>{C_R} {txt}\n", flush=True)
+    elif k == "tool_result":
+        if txt and (not compact or len(txt) < 160): print(f"{C_DIM}  {txt}{C_R}", flush=True)
+    elif k == "context_checkpoint":
+        print(f"{C_DIM}  (context checkpoint){C_R}", flush=True)
+
+def history(c, n):
+    d = get(f"/orgs/{c['org']}/projects/{c['project']}/agents/{c['agent']}/events?before_sequence=0&limit={max(n,1)}")
+    evs = d.get("data", [])
+    for e in evs: render(e)
+    return evs
+
+def stream(c, stop):
+    url = f"{API}/orgs/{c['org']}/projects/{c['project']}/agents/{c['agent']}/events/stream?stream_deltas=true"
+    try:
+        r = S.get(url, stream=True, timeout=(20, None))
+        for line in r.iter_lines(decode_unicode=True):
+            if stop.is_set(): break
+            if not line or line.startswith((":", "id:", "event:")): continue
+            if line.startswith("data:"):
+                try: e = json.loads(line[5:].strip())
+                except Exception: continue
+                render(e)
+    except Exception as ex:
+        if not stop.is_set(): print(f"{C_ERR}stream: {ex}{C_R}", flush=True)
+
+def send(c, text):
+    post(f"/orgs/{c['org']}/projects/{c['project']}/agents/{c['agent']}/inputs",
+         {"content_blocks": [{"type": "text", "text": text}]})
+
+def main():
+    args = sys.argv[1:]
+    dump = 15 if "--dump" in args else None
+    if dump:
+        i = args.index("--dump"); dump = int(args[i+1]) if len(args) > i+1 and args[i+1].isdigit() else 15
+    pick = "--pick" in args
+    c = discover(pick=pick)
+    if "--agent" in args: c["agent"] = args[args.index("--agent")+1]
+    if dump:
+        history(c, dump); return
+    print(f"{C_DIM}agent {c['agent']}  ·  Ctrl-C to quit  ·  type and Enter to send{C_R}")
+    history(c, 8)
+    stop = threading.Event()
+    threading.Thread(target=stream, args=(c, stop), daemon=True).start()
+    try:
+        while True:
+            line = input(f"{C_YOU}>{C_R} ")
+            if not line.strip(): continue
+            send(c, line); print(f"{C_DIM}  (sent){C_R}", flush=True)
+    except (KeyboardInterrupt, EOFError):
+        stop.set(); print()
+
+if __name__ == "__main__":
+    main()
