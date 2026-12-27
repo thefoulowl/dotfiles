@@ -94,7 +94,7 @@
     },
 
     "network": {
-        "format-wifi": "<span color='#e0a030'>{icon}</span> {essid}",
+        "format-wifi": "<span color='#e0a030'>{icon}</span>",   // icon only - SSID hidden (tooltip keeps ip/signal, no essid)
         "format-ethernet": "<span color='#e0a030'>󰈀</span> {ipaddr}",
         "format-disconnected": "<span color='#c8452e'>󰤮</span> offline",
         "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
