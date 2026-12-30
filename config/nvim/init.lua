@@ -14,8 +14,8 @@ vim.opt.wrap = false             -- don't wrap long lines
 vim.opt.scrolloff = 8            -- keep 8 lines visible above/below the cursor
 vim.opt.termguicolors = true     -- 24-bit colour
 
-vim.opt.tabstop = 4              -- a tab looks 4 wide
-vim.opt.shiftwidth = 4           -- and indents by 4
+vim.opt.tabstop = 2
+vim.opt.shiftwidth = 2
 vim.opt.expandtab = true         -- ...using spaces
 vim.opt.smartindent = true
 vim.opt.autoindent = true
