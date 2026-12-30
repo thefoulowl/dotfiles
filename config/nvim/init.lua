@@ -18,6 +18,7 @@ vim.opt.tabstop = 4              -- a tab looks 4 wide
 vim.opt.shiftwidth = 4           -- and indents by 4
 vim.opt.expandtab = true         -- ...using spaces
 vim.opt.smartindent = true
+vim.opt.autoindent = true
 
 vim.opt.ignorecase = true        -- searching is case-insensitive
 vim.opt.smartcase = true         -- ...unless you type a capital
@@ -44,6 +45,7 @@ map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "clear search highlight" })
 map("n", "<leader>w", "<cmd>write<CR>", { desc = "write file" })
 map("n", "<leader>q", "<cmd>quit<CR>", { desc = "quit window" })
 map("n", "<leader>Q", "<cmd>qa!<CR>", { desc = "quit everything, no saving" })
+map("n", "<leader>i", function() vim.cmd("normal! gg=G") end, { desc = "indent whole file" })
 
 -- move between splits with ctrl+hjkl instead of ctrl+w then hjkl
 map("n", "<C-h>", "<C-w>h", { desc = "window left" })
