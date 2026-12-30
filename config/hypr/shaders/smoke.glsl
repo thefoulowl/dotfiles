@@ -2,10 +2,10 @@
 //!BIND HOOKED
 //!DESC industrial smoke — procedural wallpaper, drawn per frame on the GPU
 
-/* The whole wallpaper lives here: graphite field, engineering grid, horizon,
- * amber brackets, and smoke that is advected by a slow curling flow field.
- * Nothing loops — the flow is driven by mpv's frame counter, so the motion
- * never returns to a previous state the way a video does.
+/* The whole wallpaper lives here: graphite field, an amber ember, and smoke
+ * warped by a slow curling flow field. Motion comes from mpv's frame counter,
+ * and every time term is bounded — sine phases and fixed warp strengths — so
+ * the smoke keeps drifting forever without ever piling up finer detail.
  *
  * Driven by: mpvpaper -o "--glsl-shader=<this>" <monitor> av://lavfi:nullsrc
  */
@@ -53,9 +53,13 @@ float fbm4(vec2 p) {
     p = p * 2.02 + vec2(23.1, 5.5);  return v + 0.0625 * vnoise(p);
 }
 
-/* a slowly rotating flow field: smoke drifts, curls, and changes its mind */
+/* a slowly rotating flow field: smoke drifts, curls, and changes its mind.
+ * The noise offset wanders on a bounded circle instead of scrolling by t:
+ * a `+ t*0.05` translation grows without bound (and costs float precision
+ * after a day of uptime), while a wandering offset just keeps morphing. */
 vec2 flow(vec2 p, float t) {
-    float a = fbm2(p * 0.6 + vec2(t * 0.05, t * 0.03)) * 6.2831;
+    vec2 w = 2.6 * vec2(sin(t * 0.050), cos(t * 0.037));
+    float a = fbm2(p * 0.6 + w) * 6.2831;
     vec2 curl = vec2(cos(a), sin(a));
     vec2 wind = vec2(0.055 * sin(t * 0.07) + 0.035, -0.045 - 0.02 * cos(t * 0.05));
     return curl * 0.22 + wind;
@@ -78,9 +82,17 @@ vec4 hook() {
     /* the second warp reuses the first, rotated — a second flow() lookup cost
        as much as the rest of the shader and looked no different */
     vec2 f2 = vec2(-f1.y, f1.x) * 1.3;
-    float w1 = fbm3(q + f1 * t * 0.9);
-    float w2 = fbm3(q * 1.05 + f2 * t * 0.7 + w1 * 1.3);
-    float d  = fbm4(q * 0.62 + w2 * 0.9 + f1 * t * 0.45);
+    /* WARP STRENGTH IS CONSTANT ON PURPOSE. Scaling the displacement by the
+       frame time (f1 * t * 0.9, ...) grows the warp's gradient linearly with
+       t: f1 varies across space, so the noise is squeezed a little harder
+       every second, the smoke curls into ever-finer nested rings forever —
+       the recursion — and it is aliased noise within the hour. A fixed warp
+       plus a bounded drift keeps the same soft smoke moving forever. */
+    const float W = 2.4;                    // fixed advection, in "seconds"
+    vec2 drift = 3.2 * vec2(sin(t * 0.033), cos(t * 0.027));   // bounded
+    float w1 = fbm3(q + f1 * (0.9 * W) + drift);
+    float w2 = fbm3(q * 1.05 + f2 * (0.7 * W) + w1 * 1.3 + drift * 1.4);
+    float d  = fbm4(q * 0.62 + w2 * 0.9 + f1 * (0.45 * W) + drift * 0.8);
 
     /* smoothstep, not pow: hard curves are what made it look like stone */
     d = smoothstep(0.28, 0.72, d);
@@ -91,7 +103,7 @@ vec4 hook() {
                   0.74 + 0.10 * cos(t * 0.031));
     float body = 1.0 - smoothstep(0.05, 0.58, length((uv - c) * vec2(ar * 0.58, 1.0)));
     body = max(body, (1.0 - smoothstep(0.62, 1.0, uv.y)) * 0.30);   // haze along the floor
-    body *= 0.75 + 0.25 * fbm2(q * 0.35 + t * 0.02);                 // ragged, not a disc
+    body *= 0.75 + 0.25 * fbm2(q * 0.35 + 2.2 * vec2(sin(t * 0.021), cos(t * 0.017)));  // ragged, not a disc
     float dens = d * body * 0.68;          // no edge falloff: it reaches the sides
 
     col = mix(col, SMOKE, clamp(dens, 0.0, 1.0));
