@@ -32,7 +32,7 @@
         { "type": "os",       "key": "{$1}│  {$2}distro        ",  "format": "{$3}{pretty-name}{$4}" },
         { "type": "kernel",   "key": "{$1}│  {$2}kernel        ",  "format": "{$3}{release}{$4}" },
         { "type": "uptime",   "key": "{$1}│  {$2}uptime        ",  "format": "{$3}{?days}{days}d {?}{hours}h {minutes}m{$4}" },
-        { "type": "packages", "key": "{$1}│  {$2}packages      ","format": "{$3}{pacman}{$2} pacman{$4}" },
+        { "type": "packages", "key": "{$1}│  {$2}packages      ","format": "{$3}{dpkg}{$2} dpkg{$4}" },
 
         { "type": "custom", "format": "{$1}├─ {$2}desktop {$1}─────────────────────────────{$4}" },
         { "type": "wm",       "key": "{$1}│  {$2}wm            ", "format": "{$3}{pretty-name} {version}{$4}" },

@@ -1,12 +1,12 @@
--- cool dark theme (blue/cyan) - easier for long C sessions than the warm ones
+-- kanagawa "wave": muted ink-grey, teal/red/gold accents (less blue than tokyonight)
 return {
   {
-    "folke/tokyonight.nvim",
+    "rebelot/kanagawa.nvim",
     priority = 1000,
-    opts = { style = "night" },
+    opts = { theme = "wave" },
     config = function(_, opts)
-      require("tokyonight").setup(opts)
-      vim.cmd.colorscheme("tokyonight-night")
+      require("kanagawa").setup(opts)
+      vim.cmd.colorscheme("kanagawa-wave")
     end,
   },
 }
