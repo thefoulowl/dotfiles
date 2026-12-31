@@ -3,10 +3,10 @@ return {
   {
     "rebelot/kanagawa.nvim",
     priority = 1000,
-    opts = { theme = "wave" },
+    opts = { theme = "dragon" },
     config = function(_, opts)
       require("kanagawa").setup(opts)
-      vim.cmd.colorscheme("kanagawa-wave")
+      vim.cmd.colorscheme("kanagawa-dragon")
     end,
   },
 }
