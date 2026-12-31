@@ -1,12 +1,12 @@
--- warm dark theme to match the rice (graphite bg, bone text, amber accent)
+-- cool dark theme (blue/cyan) - easier for long C sessions than the warm ones
 return {
   {
-    "ellisonleao/gruvbox.nvim",
+    "folke/tokyonight.nvim",
     priority = 1000,
-    opts = { contrast = "hard", transparent_mode = false },
+    opts = { style = "night" },
     config = function(_, opts)
-      require("gruvbox").setup(opts)
-      vim.cmd.colorscheme("gruvbox")
+      require("tokyonight").setup(opts)
+      vim.cmd.colorscheme("tokyonight-night")
     end,
   },
 }
