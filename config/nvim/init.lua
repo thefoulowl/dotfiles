@@ -46,6 +46,11 @@ map("n", "<leader>w", "<cmd>write<CR>", { desc = "write file" })
 map("n", "<leader>q", "<cmd>quit<CR>", { desc = "quit window" })
 map("n", "<leader>Q", "<cmd>qa!<CR>", { desc = "quit everything, no saving" })
 map("n", "<leader>i", function() vim.cmd("normal! gg=G") end, { desc = "indent whole file" })
+-- move the current line / the visual selection up and down
+map("n", "<A-j>", ":m .+1<CR>==", { desc = "move line down" })
+map("n", "<A-k>", ":m .-2<CR>==", { desc = "move line up" })
+map("v", "<A-j>", ":m '>+1<CR>gv=gv", { desc = "move selection down" })
+map("v", "<A-k>", ":m '<-2<CR>gv=gv", { desc = "move selection up" })
 
 -- move between splits with ctrl+hjkl instead of ctrl+w then hjkl
 map("n", "<C-h>", "<C-w>h", { desc = "window left" })
