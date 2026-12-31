@@ -19,6 +19,13 @@ return {
       hl(0, "String", { fg = "#a1b28f" })
       hl(0, "Number", { fg = "#baa8bb" })
       hl(0, "PreProc", { fg = "#d98a85" })
+      hl(0, "Pmenu", { fg = "#e6e3da", bg = "#1c1e1c" })
+      hl(0, "PmenuSel", { fg = "#0b0c0e", bg = "#e0a030" })
+      hl(0, "PmenuKind", { fg = "#a3ada3", bg = "#1c1e1c" })
+      hl(0, "PmenuKindSel", { fg = "#0b0c0e", bg = "#e0a030" })
+      hl(0, "BlinkCmpMenu", { fg = "#e6e3da", bg = "#1c1e1c" })
+      hl(0, "BlinkCmpMenuBorder", { fg = "#6b5a2a", bg = "#1c1e1c" })
+      hl(0, "BlinkCmpMenuSelection", { fg = "#0b0c0e", bg = "#e0a030" })
       hl(0, "Cursor", { fg = "#0b0c0e", bg = "#e0a030" })
       hl(0, "lCursor", { fg = "#0b0c0e", bg = "#e0a030" })
       vim.opt.guicursor = "n-v-c:block-Cursor/lCursor,i-ci-ve:ver25-Cursor/lCursor,r-cr:hor20-Cursor/lCursor"
