@@ -16,7 +16,7 @@ vim.opt.termguicolors = true     -- 24-bit colour
 
 vim.opt.tabstop = 4                  -- a tab looks 4 wide
 vim.opt.shiftwidth = 4               -- and indents by 4
-vim.opt.expandtab = true         -- ...using spaces
+vim.opt.expandtab = false            -- insert real tabs, not spaces
 vim.opt.smartindent = true
 vim.opt.autoindent = true
 
