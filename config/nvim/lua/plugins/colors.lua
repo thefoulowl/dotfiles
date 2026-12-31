@@ -1,4 +1,4 @@
--- kanagawa dragon: dark bg, default (bright) syntax colours; darker chutney-green cursor
+-- kanagawa dragon, brightened text, amber block cursor (matches the rice)
 return {
   {
     "rebelot/kanagawa.nvim",
@@ -8,10 +8,19 @@ return {
       require("kanagawa").setup(opts)
       vim.cmd.colorscheme("kanagawa-dragon")
       local hl = vim.api.nvim_set_hl
-      hl(0, "Normal", { fg = "#c5c9c5", bg = "#121312" })
-      hl(0, "NormalNC", { fg = "#c5c9c5", bg = "#121312" })
-      hl(0, "Cursor", { fg = "#0b0c0e", bg = "#4f7a2f" })
-      hl(0, "lCursor", { fg = "#0b0c0e", bg = "#4f7a2f" })
+      hl(0, "Normal", { fg = "#d6d3c9", bg = "#121312" })
+      hl(0, "NormalNC", { fg = "#d6d3c9", bg = "#121312" })
+      hl(0, "Comment", { fg = "#8a938a", italic = true })
+      hl(0, "Identifier", { fg = "#d8c79c" })
+      hl(0, "Function", { fg = "#9db8c6" })
+      hl(0, "Type", { fg = "#a2bcba" })
+      hl(0, "Statement", { fg = "#9da7bd" })
+      hl(0, "Constant", { fg = "#cba691" })
+      hl(0, "String", { fg = "#a1b28f" })
+      hl(0, "Number", { fg = "#baa8bb" })
+      hl(0, "PreProc", { fg = "#d98a85" })
+      hl(0, "Cursor", { fg = "#0b0c0e", bg = "#e0a030" })
+      hl(0, "lCursor", { fg = "#0b0c0e", bg = "#e0a030" })
       vim.opt.guicursor = "n-v-c:block-Cursor/lCursor,i-ci-ve:ver25-Cursor/lCursor,r-cr:hor20-Cursor/lCursor"
     end,
   },
