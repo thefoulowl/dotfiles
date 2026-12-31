@@ -14,6 +14,7 @@ return {
       vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "go to definition" })
       vim.keymap.set("n", "K", vim.lsp.buf.hover, { desc = "hover / signature" })
       vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { desc = "rename symbol" })
+      vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "code action" })
     end,
   },
   {
